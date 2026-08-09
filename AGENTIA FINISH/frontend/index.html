@@ -1,0 +1,2199 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CACS Africa · Agent IA</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js">
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js">
+    </script>
+
+    <style>
+        /* ============================================================
+           CACS AFRICA – PUBLIC THEME
+           Primary:   #0D3082
+           Gold:      #F2B705
+           Red:       #E31E24
+           Green:     #009B4D
+           ============================================================ */
+        :root {
+            --primary: #0D3082;
+            --primary-dark: #091f55;
+            --primary-light: #1a4a9e;
+            --gold: #F2B705;
+            --red: #E31E24;
+            --green: #009B4D;
+            --bg: #F8FAFC;
+            --card: #FFFFFF;
+            --text: #1E293B;
+            --text-secondary: #64748B;
+            --border: #E2E8F0;
+            --radius: 20px;
+            --radius-sm: 12px;
+            --radius-xs: 8px;
+            --shadow: 0 8px 40px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 20px 80px rgba(0, 0, 0, 0.08);
+            --shadow-xl: 0 30px 100px rgba(0, 0, 0, 0.12);
+            --transition: 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            --font-body: 'Inter', sans-serif;
+            --font-display: 'Playfair Display', serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--font-body);
+            line-height: 1.7;
+            -webkit-font-smoothing: antialiased;
+        }
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+        .wrap {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+        ::selection {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        /* ===== BUTTONS ===== */
+        .btn {
+            font-family: var(--font-body);
+            font-size: .85rem;
+            font-weight: 600;
+            padding: .7rem 2rem;
+            border-radius: 50px;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: .6rem;
+            transition: all .3s var(--transition);
+            letter-spacing: .02em;
+        }
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+            box-shadow: 0 4px 20px rgba(13, 48, 130, 0.25);
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 35px rgba(13, 48, 130, 0.30);
+        }
+        .btn-gold {
+            background: var(--gold);
+            color: #fff;
+        }
+        .btn-gold:hover {
+            background: #d9a500;
+            transform: translateY(-2px);
+        }
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--border);
+            color: var(--text);
+        }
+        .btn-outline:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+        .btn-outline-white {
+            background: transparent;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            color: #fff;
+        }
+        .btn-outline-white:hover {
+            border-color: #fff;
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateY(-2px);
+        }
+        .btn-white {
+            background: #fff;
+            color: var(--primary);
+        }
+        .btn-white:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 35px rgba(255, 255, 255, 0.25);
+        }
+        .btn-lg {
+            padding: .9rem 2.6rem;
+            font-size: .95rem;
+        }
+        .btn-sm {
+            padding: .35rem 1.4rem;
+            font-size: .75rem;
+        }
+
+        /* ===== TOAST ===== */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            padding: .6rem 1.4rem;
+            border-radius: var(--radius-sm);
+            color: #fff;
+            font-weight: 500;
+            z-index: 999999;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all .5s var(--transition);
+            box-shadow: var(--shadow-xl);
+            max-width: 380px;
+            font-size: .85rem;
+        }
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        .toast.success {
+            background: var(--green);
+        }
+        .toast.error {
+            background: var(--red);
+        }
+        .toast.info {
+            background: var(--primary);
+        }
+        .toast.warning {
+            background: var(--gold);
+            color: var(--text);
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 999;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            padding: 0 2rem;
+            height: 72px;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+        }
+        .header .wrap {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            padding: 0;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: .8rem;
+        }
+        .brand-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-sm);
+            background: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: #fff;
+            flex-shrink: 0;
+        }
+        .brand-text .mark {
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--text);
+            line-height: 1.1;
+        }
+        .brand-text .mark span {
+            color: var(--primary);
+        }
+        .brand-text .sub {
+            font-size: .45rem;
+            font-weight: 500;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+        }
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            list-style: none;
+        }
+        .nav-links a:not(.btn) {
+            font-size: .8rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            padding-bottom: 3px;
+            border-bottom: 2px solid transparent;
+            transition: all .3s var(--transition);
+        }
+        .nav-links a:not(.btn):hover,
+        .nav-links a:not(.btn).active {
+            color: var(--text);
+            border-bottom-color: var(--primary);
+        }
+        .nav-links .btn {
+            font-size: .75rem;
+            padding: .35rem 1.5rem;
+        }
+        .hamburger {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            color: var(--text);
+            cursor: pointer;
+        }
+
+        /* ===== PAGE ROUTER ===== */
+        .page {
+            display: none;
+            padding-top: 72px;
+            min-height: 100vh;
+            opacity: 0;
+            transform: translateX(20px);
+            transition: opacity 0.5s var(--transition), transform 0.5s var(--transition);
+        }
+        .page.active {
+            display: block;
+            opacity: 1;
+            transform: translateX(0);
+        }
+        .page.exit-left {
+            opacity: 0;
+            transform: translateX(-20px);
+        }
+        .page.exit-right {
+            opacity: 0;
+            transform: translateX(20px);
+        }
+
+        /* ===== HERO ===== */
+        .hero {
+            position: relative;
+            min-height: 90vh;
+            display: flex;
+            align-items: center;
+            background: var(--primary);
+            overflow: hidden;
+            padding: 2rem 0;
+        }
+        .hero-bg {
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(ellipse at 20% 30%, rgba(255, 255, 255, 0.06) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 70%, rgba(255, 255, 255, 0.04) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(13, 48, 130, 0.3) 0%, transparent 70%);
+            pointer-events: none;
+        }
+        .hero-overlay {
+            position: absolute;
+            inset: 0;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            pointer-events: none;
+            opacity: 0.4;
+        }
+        .hero .wrap {
+            position: relative;
+            z-index: 2;
+        }
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 4rem;
+            align-items: center;
+        }
+        .hero-content h1 {
+            font-family: var(--font-display);
+            font-size: clamp(2.8rem, 5vw, 4.2rem);
+            line-height: 1.05;
+            color: #fff;
+            margin-bottom: .6rem;
+        }
+        .hero-content h1 .highlight {
+            background: linear-gradient(135deg, #fff, rgba(255, 255, 255, 0.7));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-style: italic;
+        }
+        .hero-content p {
+            font-size: 1.05rem;
+            color: rgba(255, 255, 255, 0.65);
+            max-width: 46ch;
+            margin-bottom: 1.6rem;
+            line-height: 1.8;
+        }
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: .4rem;
+            background: rgba(255, 255, 255, 0.08);
+            padding: .2rem 1rem .2rem .6rem;
+            border-radius: 50px;
+            font-size: .7rem;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: .8rem;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .hero-badge i {
+            color: #fff;
+        }
+        .hero-actions {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 2rem;
+        }
+        .hero-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            padding-top: 1.2rem;
+            max-width: 480px;
+        }
+        .hero-stats .stat-item {
+            text-align: left;
+        }
+        .hero-stats .stat-item .num {
+            font-family: var(--font-display);
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #fff;
+            display: block;
+            line-height: 1.1;
+        }
+        .hero-stats .stat-item .label {
+            font-size: .7rem;
+            color: rgba(255, 255, 255, 0.4);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+        }
+
+        .hero-visual {
+            position: relative;
+            border-radius: var(--radius);
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.03);
+            min-height: 300px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .visual-grid {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            min-height: 300px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-template-rows: repeat(4, 1fr);
+            gap: 2px;
+            padding: 1.5rem;
+        }
+        .visual-grid .grid-line {
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 2px;
+        }
+        .visual-grid .grid-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            justify-self: center;
+            align-self: center;
+        }
+        .visual-grid .grid-dot:nth-child(5) {
+            background: rgba(255, 255, 255, 0.25);
+            width: 10px;
+            height: 10px;
+        }
+        .visual-grid .grid-dot:nth-child(8) {
+            background: rgba(255, 255, 255, 0.2);
+            width: 8px;
+            height: 8px;
+        }
+        .visual-grid .grid-dot:nth-child(10) {
+            background: rgba(255, 255, 255, 0.3);
+            width: 12px;
+            height: 12px;
+        }
+        .visual-grid .network-label {
+            position: absolute;
+            bottom: 1.5rem;
+            right: 1.5rem;
+            font-size: .8rem;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.15);
+            letter-spacing: .1em;
+        }
+        .hero-visual .visual-badge {
+            position: absolute;
+            bottom: 1.2rem;
+            left: 1.2rem;
+            padding: .4rem 1rem;
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(10px);
+            border-radius: var(--radius-sm);
+            color: #fff;
+            font-size: .7rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: .6rem;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .hero-visual .visual-badge i {
+            color: var(--gold);
+        }
+
+        /* ===== SECTIONS ===== */
+        .section-title {
+            font-family: var(--font-display);
+            font-size: clamp(1.8rem, 2.8vw, 2.6rem);
+            line-height: 1.15;
+        }
+        .section-title .highlight {
+            color: var(--primary);
+        }
+        .section-sub {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            max-width: 50ch;
+            line-height: 1.7;
+        }
+        .eyebrow {
+            font-size: .6rem;
+            font-weight: 600;
+            letter-spacing: .15em;
+            text-transform: uppercase;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: .6rem;
+            margin-bottom: .3rem;
+        }
+        .eyebrow::before {
+            content: "";
+            width: 28px;
+            height: 2px;
+            background: var(--primary);
+            display: inline-block;
+            border-radius: 2px;
+        }
+        section {
+            padding: 4rem 0;
+        }
+
+        /* ===== ABOUT ===== */
+        .about {
+            background: #fff;
+        }
+        .about-header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+        .about-header .eyebrow {
+            justify-content: center;
+        }
+        .about-header .section-sub {
+            margin: 0 auto;
+        }
+        .about-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+        }
+        .about-card {
+            background: var(--bg);
+            padding: 2rem 1.8rem;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            transition: all .3s var(--transition);
+            text-align: center;
+        }
+        .about-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow);
+            border-color: var(--primary);
+        }
+        .about-card .icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: rgba(13, 48, 130, 0.06);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto .8rem;
+            font-size: 1.2rem;
+            color: var(--primary);
+        }
+        .about-card h3 {
+            font-size: 1.05rem;
+            font-weight: 600;
+            margin-bottom: .2rem;
+        }
+        .about-card p {
+            font-size: .85rem;
+            color: var(--text-secondary);
+            margin: 0;
+        }
+
+        /* ===== SERVICES ===== */
+        .services {
+            background: var(--bg);
+        }
+        .services-header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+        .services-header .eyebrow {
+            justify-content: center;
+        }
+        .services-header .section-sub {
+            margin: 0 auto;
+        }
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+        }
+        .service-card {
+            background: #fff;
+            padding: 1.8rem 1.5rem;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            transition: all .3s var(--transition);
+        }
+        .service-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow);
+            border-color: var(--primary);
+        }
+        .service-card .icon {
+            font-size: 1.6rem;
+            color: var(--primary);
+            margin-bottom: .4rem;
+        }
+        .service-card h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: .2rem;
+        }
+        .service-card p {
+            font-size: .85rem;
+            color: var(--text-secondary);
+            margin: 0;
+        }
+
+        /* ===== WHY JOIN ===== */
+        .why-join {
+            background: #fff;
+        }
+        .why-header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+        .why-header .eyebrow {
+            justify-content: center;
+        }
+        .why-header .section-sub {
+            margin: 0 auto;
+        }
+        .why-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.2rem;
+        }
+        .why-card {
+            display: flex;
+            gap: 1rem;
+            padding: 1.2rem 1.2rem;
+            background: var(--bg);
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            transition: all .3s var(--transition);
+            align-items: flex-start;
+        }
+        .why-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow);
+            border-color: var(--primary);
+        }
+        .why-card .icon {
+            font-size: 1.4rem;
+            color: var(--primary);
+            flex-shrink: 0;
+            width: 40px;
+            text-align: center;
+            margin-top: 2px;
+        }
+        .why-card .content h4 {
+            font-size: .95rem;
+            font-weight: 600;
+            margin-bottom: .1rem;
+        }
+        .why-card .content p {
+            font-size: .8rem;
+            color: var(--text-secondary);
+            margin: 0;
+        }
+
+        /* ===== AI AGENT ===== */
+        .ai-agent {
+            background: var(--bg);
+        }
+        .ai-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            align-items: center;
+        }
+        .ai-content .eyebrow {
+            justify-content: flex-start;
+        }
+        .ai-content p {
+            color: var(--text-secondary);
+            margin-bottom: 1.2rem;
+        }
+        .ai-features {
+            list-style: none;
+            padding: 0;
+            margin-bottom: 1.5rem;
+        }
+        .ai-features li {
+            display: flex;
+            align-items: center;
+            gap: .6rem;
+            font-size: .85rem;
+            padding: .2rem 0;
+            color: var(--text);
+        }
+        .ai-features li i {
+            color: var(--green);
+            font-size: .9rem;
+        }
+        .ai-actions {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        .ai-visual {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 280px;
+            background: #fff;
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            position: relative;
+            overflow: hidden;
+        }
+        .ai-node {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .ai-node .node-ring {
+            position: absolute;
+            border-radius: 50%;
+            border: 1px solid rgba(13, 48, 130, 0.08);
+            animation: pulseRing 4s ease-in-out infinite;
+        }
+        .ai-node .node-ring:nth-child(1) {
+            width: 180px;
+            height: 180px;
+            animation-delay: 0s;
+        }
+        .ai-node .node-ring:nth-child(2) {
+            width: 140px;
+            height: 140px;
+            animation-delay: 0.8s;
+        }
+        .ai-node .node-ring:nth-child(3) {
+            width: 100px;
+            height: 100px;
+            animation-delay: 1.6s;
+        }
+        @keyframes pulseRing {
+            0%,
+            100% {
+                transform: scale(1);
+                opacity: 0.3;
+            }
+            50% {
+                transform: scale(1.08);
+                opacity: 0.6;
+            }
+        }
+        .ai-node .node-center {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            z-index: 2;
+            box-shadow: 0 8px 30px rgba(13, 48, 130, 0.25);
+        }
+        .ai-node .node-dot {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--primary);
+            opacity: 0.15;
+        }
+        .ai-node .node-dot:nth-child(5) {
+            top: 10px;
+            left: 30%;
+        }
+        .ai-node .node-dot:nth-child(6) {
+            bottom: 10px;
+            right: 20%;
+        }
+        .ai-node .node-dot:nth-child(7) {
+            top: 40%;
+            right: 0;
+        }
+        .ai-node .node-dot:nth-child(8) {
+            bottom: 30%;
+            left: 0;
+        }
+        .ai-node .node-label {
+            position: absolute;
+            font-size: .6rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            letter-spacing: .06em;
+            text-transform: uppercase;
+            background: #fff;
+            padding: .1rem .5rem;
+            border-radius: 30px;
+            border: 1px solid var(--border);
+        }
+        .ai-node .node-label:nth-child(9) {
+            top: -10px;
+            right: -10px;
+        }
+        .ai-node .node-label:nth-child(10) {
+            bottom: -10px;
+            left: -10px;
+        }
+        .ai-node .node-label:nth-child(11) {
+            top: 20%;
+            left: -30px;
+        }
+        .ai-node .node-label:nth-child(12) {
+            bottom: 20%;
+            right: -30px;
+        }
+
+        /* ===== NEWS ===== */
+        .news {
+            background: #fff;
+        }
+        .news-header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+        .news-header .eyebrow {
+            justify-content: center;
+        }
+        .news-header .section-sub {
+            margin: 0 auto;
+        }
+        .news-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+        }
+        .news-card {
+            background: var(--bg);
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            overflow: hidden;
+            transition: all .3s var(--transition);
+        }
+        .news-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow);
+        }
+        .news-card .image {
+            height: 120px;
+            background: linear-gradient(135deg, rgba(13, 48, 130, 0.04), rgba(13, 48, 130, 0.08));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.4rem;
+            color: var(--primary);
+        }
+        .news-card .body {
+            padding: 1.2rem 1.2rem 1.5rem;
+        }
+        .news-card .body .date {
+            font-size: .6rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: .06em;
+        }
+        .news-card .body h4 {
+            font-size: .95rem;
+            font-weight: 600;
+            margin: .2rem 0 .1rem;
+        }
+        .news-card .body p {
+            font-size: .8rem;
+            color: var(--text-secondary);
+            margin: 0 0 .6rem;
+        }
+        .news-card .body .read-more {
+            font-size: .75rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+        .news-card .body .read-more:hover {
+            text-decoration: underline;
+        }
+
+        /* ===== PARTNERS ===== */
+        .partners {
+            background: var(--bg);
+        }
+        .partners-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .partners-header .eyebrow {
+            justify-content: center;
+        }
+        .partners-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 1rem;
+            align-items: center;
+        }
+        .partner-logo {
+            text-align: center;
+            font-size: .85rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            padding: 1rem .5rem;
+            background: #fff;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            transition: all .3s var(--transition);
+            opacity: 0.6;
+        }
+        .partner-logo:hover {
+            opacity: 1;
+            border-color: var(--primary);
+            transform: scale(1.02);
+        }
+
+        /* ===== CTA ===== */
+        .cta {
+            background: var(--primary);
+            padding: 3rem 0;
+        }
+        .cta-card {
+            text-align: center;
+            color: #fff;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        .cta-card h2 {
+            font-family: var(--font-display);
+            font-size: clamp(1.8rem, 3vw, 2.6rem);
+            line-height: 1.15;
+            margin-bottom: .4rem;
+        }
+        .cta-card h2 .highlight {
+            color: rgba(255, 255, 255, 0.7);
+            font-style: italic;
+        }
+        .cta-card p {
+            color: rgba(255, 255, 255, 0.6);
+            margin-bottom: 1.5rem;
+            font-size: 1rem;
+        }
+        .cta-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        /* ===== FOOTER ===== */
+        .footer {
+            background: var(--primary-dark);
+            color: rgba(255, 255, 255, 0.4);
+            padding: 2.5rem 0 1.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.03);
+        }
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 1.8fr 1fr 1fr 1.2fr;
+            gap: 2rem;
+        }
+        .footer-brand .mark {
+            font-family: var(--font-display);
+            font-size: 1.1rem;
+            color: #fff;
+            display: block;
+            margin-bottom: .2rem;
+        }
+        .footer-brand .mark span {
+            color: rgba(255, 255, 255, 0.5);
+        }
+        .footer-brand p {
+            font-size: .78rem;
+            line-height: 1.8;
+            max-width: 30ch;
+        }
+        .footer-brand .social {
+            display: flex;
+            gap: .4rem;
+            margin-top: .4rem;
+        }
+        .footer-brand .social a {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all .3s;
+            color: rgba(255, 255, 255, 0.3);
+        }
+        .footer-brand .social a:hover {
+            border-color: rgba(255, 255, 255, 0.15);
+            color: #fff;
+        }
+        .footer-links h4 {
+            font-size: .6rem;
+            font-weight: 600;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.3);
+            margin-bottom: .4rem;
+        }
+        .footer-links a {
+            font-size: .78rem;
+            line-height: 2;
+            color: rgba(255, 255, 255, 0.3);
+            display: block;
+            transition: color .3s;
+        }
+        .footer-links a:hover {
+            color: #fff;
+        }
+        .footer-newsletter h4 {
+            font-size: .6rem;
+            font-weight: 600;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.3);
+            margin-bottom: .2rem;
+        }
+        .footer-newsletter p {
+            font-size: .78rem;
+            margin-bottom: .4rem;
+        }
+        .footer-newsletter form {
+            display: flex;
+            gap: .3rem;
+        }
+        .footer-newsletter input {
+            flex: 1;
+            padding: .4rem .8rem;
+            border-radius: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            background: rgba(255, 255, 255, 0.04);
+            font-family: var(--font-body);
+            font-size: .75rem;
+            color: #fff;
+            outline: none;
+        }
+        .footer-newsletter input::placeholder {
+            color: rgba(255, 255, 255, 0.2);
+        }
+        .footer-newsletter input:focus {
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+        .footer-newsletter button {
+            padding: .4rem 1rem;
+            border-radius: 30px;
+            border: none;
+            background: rgba(255, 255, 255, 0.06);
+            color: rgba(255, 255, 255, 0.4);
+            cursor: pointer;
+            transition: all .3s;
+        }
+        .footer-newsletter button:hover {
+            background: rgba(255, 255, 255, 0.12);
+            color: #fff;
+        }
+        .footer-bottom {
+            grid-column: 1/-1;
+            border-top: 1px solid rgba(255, 255, 255, 0.03);
+            padding-top: 1rem;
+            text-align: center;
+            font-size: .65rem;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: .5rem;
+        }
+
+        /* ===== CONTACT PAGE ===== */
+        .contact-section {
+            padding: 6rem 0 4rem;
+            background: var(--bg);
+        }
+        .contact-wrap {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+        .contact-info .detail {
+            display: flex;
+            align-items: center;
+            gap: .8rem;
+            font-size: .85rem;
+            padding: .4rem 0;
+            color: var(--text-secondary);
+        }
+        .contact-info .detail i {
+            color: var(--primary);
+            width: 20px;
+            text-align: center;
+        }
+        .contact-social {
+            display: flex;
+            gap: .4rem;
+            margin-top: 1rem;
+        }
+        .contact-social a {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            transition: all .3s;
+        }
+        .contact-social a:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+        .contact-form-card {
+            background: #fff;
+            padding: 2rem;
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+        }
+        .contact-form-card .form-header h3 {
+            font-family: var(--font-display);
+            font-size: 1.2rem;
+        }
+        .contact-form-card .form-header p {
+            color: var(--text-secondary);
+            font-size: .85rem;
+        }
+
+        /* ===== MEMBERSHIP PAGE ===== */
+        .membership-section {
+            padding: 6rem 0 4rem;
+            background: var(--bg);
+        }
+        .membership-wrap {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+        .membership-benefits .benefit {
+            display: flex;
+            align-items: center;
+            gap: .6rem;
+            font-size: .82rem;
+            padding: .3rem 0;
+        }
+        .membership-benefits .benefit i {
+            color: var(--green);
+        }
+        .membership-form-card {
+            background: #fff;
+            padding: 2rem;
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+        }
+        .membership-form-card .form-header h3 {
+            font-family: var(--font-display);
+            font-size: 1.2rem;
+        }
+        .membership-form-card .form-header p {
+            color: var(--text-secondary);
+            font-size: .85rem;
+        }
+
+        /* ===== FORM ELEMENTS ===== */
+        .form-group {
+            margin-bottom: .8rem;
+        }
+        .form-group label {
+            font-size: .6rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            letter-spacing: .06em;
+            display: block;
+            margin-bottom: .2rem;
+        }
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: .6rem .8rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xs);
+            font-family: var(--font-body);
+            font-size: .85rem;
+            background: var(--bg);
+            transition: all .3s;
+            color: var(--text);
+        }
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(13, 48, 130, 0.08);
+        }
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: .8rem;
+        }
+        .form-check {
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+            margin-top: .4rem;
+        }
+        .form-check input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary);
+            cursor: pointer;
+        }
+        .form-check label {
+            font-size: .78rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+        }
+        .form-success {
+            display: none;
+            margin-top: .8rem;
+            padding: .6rem;
+            background: var(--green);
+            color: #fff;
+            border-radius: var(--radius-sm);
+            text-align: center;
+            font-size: .85rem;
+        }
+        .form-success.show {
+            display: block;
+        }
+
+        /* ===== CHATBOT ===== */
+        #chatbot-widget {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 9999;
+        }
+        .chat-toggle {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            font-size: 1.4rem;
+            cursor: pointer;
+            box-shadow: 0 8px 30px rgba(13, 48, 130, 0.35);
+            transition: all .3s var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        .chat-toggle:hover {
+            transform: scale(1.06);
+            box-shadow: 0 12px 40px rgba(13, 48, 130, 0.45);
+        }
+        .chat-toggle .badge {
+            position: absolute;
+            top: -2px;
+            right: -2px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--red);
+            color: #fff;
+            font-size: .5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .chat-panel {
+            position: absolute;
+            bottom: 70px;
+            right: 0;
+            width: 360px;
+            max-width: 90vw;
+            height: 440px;
+            max-height: 65vh;
+            background: var(--card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-xl);
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            animation: fadeUp 0.3s var(--transition);
+        }
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .chat-panel.open {
+            display: flex;
+        }
+        .chat-header {
+            padding: .6rem 1rem;
+            background: var(--primary);
+            color: #fff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+        .chat-header h3 {
+            font-size: .9rem;
+            display: flex;
+            align-items: center;
+            gap: .4rem;
+            font-family: var(--font-display);
+        }
+        .chat-header h3 i {
+            color: rgba(255, 255, 255, 0.4);
+        }
+        .chat-header .actions {
+            display: flex;
+            gap: .2rem;
+        }
+        .chat-header .actions button {
+            background: none;
+            border: none;
+            color: rgba(255, 255, 255, 0.4);
+            cursor: pointer;
+            font-size: .85rem;
+            transition: color .3s;
+        }
+        .chat-header .actions button:hover {
+            color: #fff;
+        }
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: .6rem 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: .5rem;
+            background: var(--bg);
+        }
+        .chat-messages .message {
+            max-width: 85%;
+            padding: .5rem .8rem;
+            border-radius: var(--radius-sm);
+            font-size: .8rem;
+            line-height: 1.5;
+            word-wrap: break-word;
+            animation: fadeUp 0.3s var(--transition);
+        }
+        .chat-messages .message.user {
+            align-self: flex-end;
+            background: var(--primary);
+            color: #fff;
+            border-bottom-right-radius: 3px;
+        }
+        .chat-messages .message.bot {
+            align-self: flex-start;
+            background: #e8edf5;
+            color: var(--text);
+            border-bottom-left-radius: 3px;
+        }
+        .chat-messages .message.typing {
+            align-self: flex-start;
+            background: #e8edf5;
+            color: var(--text);
+            padding: .3rem .8rem;
+            font-style: italic;
+            display: flex;
+            align-items: center;
+            gap: .2rem;
+        }
+        .chat-messages .message.typing .dot {
+            display: inline-block;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: var(--text-secondary);
+            animation: pulseAnim 1.2s infinite;
+        }
+        .chat-messages .message.typing .dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        .chat-messages .message.typing .dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+        @keyframes pulseAnim {
+            0%,
+            100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.4);
+            }
+        }
+        .chat-suggestions {
+            display: flex;
+            gap: .2rem;
+            flex-wrap: wrap;
+            padding: .2rem 1rem .1rem;
+            background: var(--bg);
+            border-top: 1px solid var(--border);
+        }
+        .chat-suggestions button {
+            background: var(--card);
+            border: 1px solid var(--border);
+            padding: .1rem .6rem;
+            border-radius: 30px;
+            font-size: .6rem;
+            color: var(--text);
+            cursor: pointer;
+            transition: all .3s;
+            font-family: var(--font-body);
+            white-space: nowrap;
+        }
+        .chat-suggestions button:hover {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
+        .chat-input {
+            display: flex;
+            gap: .3rem;
+            padding: .4rem 1rem .6rem;
+            background: var(--card);
+            border-top: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+        .chat-input input {
+            flex: 1;
+            padding: .4rem .8rem;
+            border: 1px solid var(--border);
+            border-radius: 30px;
+            font-family: var(--font-body);
+            font-size: .78rem;
+            transition: all .3s;
+            background: var(--bg);
+        }
+        .chat-input input:focus {
+            border-color: var(--primary);
+            outline: none;
+        }
+        .chat-input button {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            border-radius: 30px;
+            padding: 0 1rem;
+            font-size: .85rem;
+            cursor: pointer;
+            transition: all .3s;
+        }
+        .chat-input button:hover {
+            background: var(--primary-dark);
+        }
+        .chat-input button:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media(max-width:1024px) {
+            .hero-grid {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+                text-align: center;
+            }
+            .hero-content p {
+                margin: 0 auto 1.2rem;
+            }
+            .hero-actions {
+                justify-content: center;
+            }
+            .hero-stats {
+                margin: 0 auto;
+                max-width: 100%;
+            }
+            .hero-visual {
+                min-height: 200px;
+            }
+            .about-grid,
+            .services-grid,
+            .news-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .why-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .ai-grid {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+                text-align: center;
+            }
+            .ai-content .eyebrow {
+                justify-content: center;
+            }
+            .ai-features {
+                display: inline-block;
+                text-align: left;
+            }
+            .ai-actions {
+                justify-content: center;
+            }
+            .partners-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            .footer-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .contact-wrap,
+            .membership-wrap {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+        }
+        @media(max-width:860px) {
+            .footer-grid {
+                grid-template-columns: 1fr;
+            }
+            .about-grid,
+            .services-grid,
+            .news-grid {
+                grid-template-columns: 1fr;
+            }
+            .why-grid {
+                grid-template-columns: 1fr;
+            }
+            .partners-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .hero-stats {
+                grid-template-columns: repeat(2, 1fr);
+                gap: .5rem;
+            }
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+        @media(max-width:720px) {
+            .hamburger {
+                display: block;
+            }
+            .nav-links {
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background: #fff;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: .3rem;
+                padding: .8rem 1.5rem;
+                border-top: 1px solid var(--border);
+                display: none;
+                box-shadow: var(--shadow);
+            }
+            .nav-links.open {
+                display: flex;
+            }
+            .nav-links a {
+                width: 100%;
+                color: var(--text-secondary) !important;
+            }
+            .hero {
+                min-height: 60vh;
+            }
+            .hero-content h1 {
+                font-size: clamp(1.8rem, 5vw, 2.4rem);
+            }
+            .hero-visual {
+                min-height: 140px;
+            }
+            section {
+                padding: 2rem 0;
+            }
+            .partners-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .cta-card h2 {
+                font-size: 1.4rem;
+            }
+            .chat-panel {
+                width: 100vw;
+                max-width: 100vw;
+                height: 100vh;
+                max-height: 100vh;
+                bottom: 0;
+                right: 0;
+                border-radius: 0;
+                border: none;
+            }
+        }
+        @media(max-width:480px) {
+            .wrap {
+                padding: 0 1rem;
+            }
+            .hero-stats {
+                grid-template-columns: 1fr 1fr;
+            }
+            .hero-stats .stat-item .num {
+                font-size: 1.2rem;
+            }
+            .footer-bottom {
+                flex-direction: column;
+                text-align: center;
+            }
+            .contact-wrap,
+            .membership-wrap {
+                padding: 0 1rem;
+            }
+        }
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-dark);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== TOAST ===== -->
+    <div class="toast" id="toast"></div>
+
+    <!-- ===== HEADER ===== -->
+    <header class="header" id="mainHeader">
+        <div class="wrap">
+            <div class="brand">
+                <div class="brand-icon" id="brandIcon">C</div>
+                <div class="brand-text">
+                    <div class="mark" id="brandName">CACS <span>Africa</span></div>
+                    <div class="sub" id="brandTagline">Chambre Africaine du Commerce</div>
+                </div>
+            </div>
+            <button class="hamburger" id="hamburger" aria-label="Menu"><i class="fas fa-bars"></i></button>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="#" data-page="home" class="active">Accueil</a></li>
+                <li><a href="#" data-page="contact">Contact</a></li>
+                <li><a href="#" data-page="membership" class="btn btn-gold btn-sm">Adhésion</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <!-- ============================================================ -->
+    <!-- ===== PAGE: HOME ===== -->
+    <!-- ============================================================ -->
+    <div class="page active" id="page-home">
+        <!-- ===== HERO ===== -->
+        <section class="hero">
+            <div class="hero-bg"></div>
+            <div class="hero-overlay"></div>
+            <div class="wrap hero-grid">
+                <div class="hero-content">
+                    <div class="hero-badge"><i class="fas fa-ai"></i> Agent IA · CACS Africa</div>
+                    <h1>Connect.<br /><span class="highlight">Promote.</span><br />Develop Africa.</h1>
+                    <p>L'Intelligence Artificielle au service du commerce et des services en Afrique. Rejoignez le réseau business le plus dynamique du continent.</p>
+                    <div class="hero-actions">
+                        <a href="#" data-page="membership" class="btn btn-white btn-lg"><i class="fas fa-user-plus"></i> Devenir Membre</a>
+                        <a href="#" data-page="contact" class="btn btn-outline-white btn-lg"><i class="fas fa-comment"></i> Contacter CACS</a>
+                        <button class="btn btn-gold btn-lg" id="heroChatBtn"><i class="fas fa-robot"></i> Ask Agent IA</button>
+                    </div>
+                    <div class="hero-stats">
+                        <div class="stat-item">
+                            <span class="num" data-count="54">0</span>
+                            <span class="label">Pays</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="num" data-count="1280">0</span>
+                            <span class="label">Membres</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="num" data-count="340">0</span>
+                            <span class="label">Partenaires</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="num" data-count="89">0</span>
+                            <span class="label">Projets</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="hero-visual">
+                    <div class="visual-grid">
+                        <div class="grid-line"></div>
+                        <div class="grid-line"></div>
+                        <div class="grid-line"></div>
+                        <div class="grid-line"></div>
+                        <div class="grid-dot"></div>
+                        <div class="grid-dot"></div>
+                        <div class="grid-dot"></div>
+                        <div class="grid-dot"></div>
+                        <div class="grid-dot"></div>
+                        <div class="grid-dot"></div>
+                        <div class="grid-dot"></div>
+                        <div class="grid-dot"></div>
+                        <div class="network-label">🌍 Africa</div>
+                    </div>
+                    <div class="visual-badge"><i class="fas fa-bolt"></i> IA activée</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== ABOUT ===== -->
+        <section class="about" id="about">
+            <div class="wrap">
+                <div class="about-header">
+                    <div class="eyebrow">À propos</div>
+                    <h2 class="section-title">Mission · Vision · <span class="highlight">Objectifs</span></h2>
+                    <p class="section-sub">La Chambre Africaine du Commerce et des Services (CACS) œuvre pour le développement économique du continent.</p>
+                </div>
+                <div class="about-grid">
+                    <div class="about-card">
+                        <div class="icon"><i class="fas fa-bullseye"></i></div>
+                        <h3>Mission</h3>
+                        <p>Faciliter le commerce intra-africain et promouvoir les services à travers l'innovation et la collaboration.</p>
+                    </div>
+                    <div class="about-card">
+                        <div class="icon"><i class="fas fa-eye"></i></div>
+                        <h3>Vision</h3>
+                        <p>Devenir le premier réseau d'affaires en Afrique, connectant les entrepreneurs aux opportunités mondiales.</p>
+                    </div>
+                    <div class="about-card">
+                        <div class="icon"><i class="fas fa-flag-checkered"></i></div>
+                        <h3>Objectifs</h3>
+                        <p>Accélérer la croissance des entreprises, créer des partenariats stratégiques et former les leaders de demain.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== SERVICES ===== -->
+        <section class="services">
+            <div class="wrap">
+                <div class="services-header">
+                    <div class="eyebrow">Nos services</div>
+                    <h2 class="section-title">Solutions pour <span class="highlight">votre entreprise</span></h2>
+                    <p class="section-sub">Des services complets pour accompagner votre développement en Afrique.</p>
+                </div>
+                <div class="services-grid">
+                    <div class="service-card">
+                        <div class="icon"><i class="fas fa-chart-line"></i></div>
+                        <h4>Business Development</h4>
+                        <p>Accompagnement personnalisé pour développer votre activité sur le continent africain.</p>
+                    </div>
+                    <div class="service-card">
+                        <div class="icon"><i class="fas fa-handshake"></i></div>
+                        <h4>Investment</h4>
+                        <p>Mise en relation avec des investisseurs et des fonds d'investissement africains et internationaux.</p>
+                    </div>
+                    <div class="service-card">
+                        <div class="icon"><i class="fas fa-users"></i></div>
+                        <h4>Networking</h4>
+                        <p>Accès à un réseau exclusif de chefs d'entreprise, décideurs et experts du continent.</p>
+                    </div>
+                    <div class="service-card">
+                        <div class="icon"><i class="fas fa-truck"></i></div>
+                        <h4>Trade Support</h4>
+                        <p>Facilitation des échanges commerciaux, logistique et accompagnement douanier.</p>
+                    </div>
+                    <div class="service-card">
+                        <div class="icon"><i class="fas fa-lightbulb"></i></div>
+                        <h4>Consulting</h4>
+                        <p>Conseil stratégique, études de marché et accompagnement à l'exportation.</p>
+                    </div>
+                    <div class="service-card">
+                        <div class="icon"><i class="fas fa-microchip"></i></div>
+                        <h4>Market Intelligence</h4>
+                        <p>Données et analyses pour prendre les meilleures décisions commerciales.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== WHY JOIN ===== -->
+        <section class="why-join">
+            <div class="wrap">
+                <div class="why-header">
+                    <div class="eyebrow">Pourquoi adhérer</div>
+                    <h2 class="section-title">Rejoignez <span class="highlight">CACS Africa</span></h2>
+                    <p class="section-sub">Les avantages d'être membre de la plus grande chambre de commerce africaine.</p>
+                </div>
+                <div class="why-grid">
+                    <div class="why-card">
+                        <div class="icon"><i class="fas fa-globe-africa"></i></div>
+                        <div class="content">
+                            <h4>Réseau panafricain</h4>
+                            <p>Connectez-vous avec des entreprises dans 54 pays africains.</p>
+                        </div>
+                    </div>
+                    <div class="why-card">
+                        <div class="icon"><i class="fas fa-bullhorn"></i></div>
+                        <div class="content">
+                            <h4>Visibilité internationale</h4>
+                            <p>Votre entreprise mise en avant lors de nos événements et publications.</p>
+                        </div>
+                    </div>
+                    <div class="why-card">
+                        <div class="icon"><i class="fas fa-rocket"></i></div>
+                        <div class="content">
+                            <h4>Opportunités d'affaires</h4>
+                            <p>Accès exclusif aux appels d'offres et partenariats stratégiques.</p>
+                        </div>
+                    </div>
+                    <div class="why-card">
+                        <div class="icon"><i class="fas fa-handshake"></i></div>
+                        <div class="content">
+                            <h4>Partenariats internationaux</h4>
+                            <p>Mise en relation avec des chambres de commerce du monde entier.</p>
+                        </div>
+                    </div>
+                    <div class="why-card">
+                        <div class="icon"><i class="fas fa-headset"></i></div>
+                        <div class="content">
+                            <h4>Support personnalisé</h4>
+                            <p>Une équipe dédiée pour vous accompagner dans vos projets.</p>
+                        </div>
+                    </div>
+                    <div class="why-card">
+                        <div class="icon"><i class="fas fa-robot"></i></div>
+                        <div class="content">
+                            <h4>Assistant IA</h4>
+                            <p>AgentIA répond à vos questions et automatise vos échanges.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== AI AGENT ===== -->
+        <section class="ai-agent">
+            <div class="wrap">
+                <div class="ai-grid">
+                    <div class="ai-content">
+                        <div class="eyebrow">Assistant intelligent</div>
+                        <h2 class="section-title">Meet <span class="highlight">Agent IA</span></h2>
+                        <p>L'agent conversationnel de CACS Africa répond automatiquement à vos messages, traite les demandes d'adhésion et vous assiste 24h/24, 7j/7.</p>
+                        <ul class="ai-features">
+                            <li><i class="fas fa-check-circle"></i> Réponses instantanées aux visiteurs</li>
+                            <li><i class="fas fa-check-circle"></i> Traitement des demandes d'adhésion</li>
+                            <li><i class="fas fa-check-circle"></i> Intégration avec votre site web</li>
+                            <li><i class="fas fa-check-circle"></i> Base de connaissances personnalisée</li>
+                        </ul>
+                        <div class="ai-actions">
+                            <a href="#" data-page="contact" class="btn btn-primary"><i class="fas fa-comment"></i> Contacter</a>
+                            <a href="#" data-page="membership" class="btn btn-gold"><i class="fas fa-user-plus"></i> Adhérer</a>
+                        </div>
+                    </div>
+                    <div class="ai-visual">
+                        <div class="ai-node">
+                            <div class="node-ring"></div>
+                            <div class="node-ring"></div>
+                            <div class="node-ring"></div>
+                            <div class="node-center"><i class="fas fa-bolt"></i></div>
+                            <div class="node-dot"></div>
+                            <div class="node-dot"></div>
+                            <div class="node-dot"></div>
+                            <div class="node-dot"></div>
+                            <div class="node-label">IA</div>
+                            <div class="node-label">Email</div>
+                            <div class="node-label">Chat</div>
+                            <div class="node-label">API</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== NEWS ===== -->
+        <section class="news">
+            <div class="wrap">
+                <div class="news-header">
+                    <div class="eyebrow">Actualités</div>
+                    <h2 class="section-title">Dernières <span class="highlight">nouvelles</span></h2>
+                    <p class="section-sub">Restez informé des événements et annonces de CACS Africa.</p>
+                </div>
+                <div class="news-grid">
+                    <article class="news-card">
+                        <div class="image"><span>📰</span></div>
+                        <div class="body">
+                            <span class="date">15 Juin 2026</span>
+                            <h4>Lancement du programme d'incubation</h4>
+                            <p>Un nouveau programme pour soutenir les startups africaines.</p>
+                            <a href="#" class="read-more">Lire la suite →</a>
+                        </div>
+                    </article>
+                    <article class="news-card">
+                        <div class="image"><span>🌍</span></div>
+                        <div class="body">
+                            <span class="date">2 Juin 2026</span>
+                            <h4>Sommet des affaires Afrique-Europe</h4>
+                            <p>Rencontrez des investisseurs européens à Bruxelles.</p>
+                            <a href="#" class="read-more">Lire la suite →</a>
+                        </div>
+                    </article>
+                    <article class="news-card">
+                        <div class="image"><span>🤖</span></div>
+                        <div class="body">
+                            <span class="date">20 Mai 2026</span>
+                            <h4>AgentIA déployé sur le site</h4>
+                            <p>L'assistant intelligent est désormais disponible pour tous.</p>
+                            <a href="#" class="read-more">Lire la suite →</a>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== PARTNERS ===== -->
+        <section class="partners">
+            <div class="wrap">
+                <div class="partners-header">
+                    <div class="eyebrow">Partenaires</div>
+                    <h2 class="section-title">Ils nous <span class="highlight">font confiance</span></h2>
+                </div>
+                <div class="partners-grid">
+                    <div class="partner-logo">🏛️ BCEAO</div>
+                    <div class="partner-logo">🏢 BOAD</div>
+                    <div class="partner-logo">🌍 BAD</div>
+                    <div class="partner-logo">💼 CCI France</div>
+                    <div class="partner-logo">🇪🇺 UE</div>
+                    <div class="partner-logo">🏦 Afreximbank</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== CTA ===== -->
+        <section class="cta">
+            <div class="wrap">
+                <div class="cta-card">
+                    <h2>Prêt à rejoindre le réseau <span class="highlight">CACS Africa</span> ?</h2>
+                    <p>Devenez membre dès aujourd'hui et bénéficiez d'un accompagnement personnalisé pour votre développement en Afrique.</p>
+                    <div class="cta-actions">
+                        <a href="#" data-page="membership" class="btn btn-white btn-lg"><i class="fas fa-user-plus"></i> Devenir Membre</a>
+                        <a href="#" data-page="contact" class="btn btn-outline-white btn-lg"><i class="fas fa-comment"></i> Contacter</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== FOOTER ===== -->
+        <footer class="footer">
+            <div class="wrap">
+                <div class="footer-grid">
+                    <div class="footer-brand">
+                        <div class="mark">CACS <span>Africa</span></div>
+                        <p>Chambre Africaine du Commerce et des Services. L'IA au service du développement.</p>
+                        <p id="footerContactInfo"><i class="fas fa-envelope"></i> <span id="footerEmail">contact@cacs-africa.org</span><br />
+                        <i class="fas fa-phone"></i> <span id="footerPhone">+212 6xx-xxxxxx</span></p>
+                        <div class="social" id="footerSocialLinks">
+                            <a href="#" id="footerLinkedin"><i class="fab fa-linkedin-in"></i></a>
+                            <a href="#" id="footerTwitter"><i class="fab fa-twitter"></i></a>
+                            <a href="#" id="footerYoutube"><i class="fab fa-youtube"></i></a>
+                        </div>
+                    </div>
+                    <div class="footer-links">
+                        <h4>Navigation</h4>
+                        <a href="#" data-page="home">Accueil</a>
+                        <a href="#" data-page="contact">Contact</a>
+                        <a href="#" data-page="membership">Adhésion</a>
+                    </div>
+                    <div class="footer-links">
+                        <h4>Services</h4>
+                        <a href="#">Business Development</a>
+                        <a href="#">Investment</a>
+                        <a href="#">Networking</a>
+                        <a href="#">Trade Support</a>
+                    </div>
+                    <div class="footer-newsletter">
+                        <h4>Newsletter</h4>
+                        <p>Recevez nos actualités et opportunités.</p>
+                        <form id="footerNewsletter">
+                            <input type="email" placeholder="Votre email" />
+                            <button type="submit"><i class="fas fa-arrow-right"></i></button>
+                        </form>
+                    </div>
+                </div>
+                <div class="footer-bottom">
+                    <span>© 2026 CACS Africa — Tous droits réservés.</span>
+                    <span>AgentIA v3.0 · Intelligence Artificielle</span>
+                </div>
+            </div>
+        </footer>
+    </div><!-- /page-home -->
+
+    <!-- ============================================================ -->
+    <!-- ===== PAGE: CONTACT ===== -->
+    <!-- ============================================================ -->
+    <div class="page" id="page-contact">
+        <section class="contact-section">
+            <div class="contact-wrap">
+                <div class="contact-info">
+                    <div class="eyebrow">Contact</div>
+                    <h2 class="section-title">Parlons de <span class="highlight">votre projet</span></h2>
+                    <p id="contactDesc" style="color:var(--text-secondary);margin-bottom:1.5rem;">Notre équipe est à votre écoute. Que vous soyez une entreprise, une institution ou un entrepreneur, nous vous répondons dans les plus brefs délais.</p>
+                    <div class="contact-details">
+                        <div class="detail"><i class="fas fa-map-marker-alt"></i> <span id="contactAddress">Abidjan, Côte d'Ivoire</span></div>
+                        <div class="detail"><i class="fas fa-envelope"></i> <span id="contactEmailDisplay">contact@cacs-africa.org</span></div>
+                        <div class="detail"><i class="fas fa-phone"></i> <span id="contactPhoneDisplay">+212 6xx-xxxxxx</span></div>
+                        <div class="detail"><i class="fas fa-clock"></i> <span>Lun–Ven · 9h – 18h</span></div>
+                    </div>
+                    <div class="contact-social">
+                        <a href="#" id="contactLinkedin"><i class="fab fa-linkedin-in"></i></a>
+                        <a href="#" id="contactTwitter"><i class="fab fa-twitter"></i></a>
+                        <a href="#" id="contactYoutube"><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+                <div class="contact-form-card">
+                    <div class="form-header">
+                        <h3>Envoyez un message</h3>
+                        <p>Remplissez le formulaire, nous vous recontacterons rapidement.</p>
+                    </div>
+                    <form id="contactForm">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Nom complet *</label>
+                                <input type="text" id="contactName" placeholder="Jean Dupont" />
+                            </div>
+                            <div class="form-group">
+                                <label>Email *</label>
+                                <input type="email" id="contactEmail" placeholder="jean@exemple.com" />
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Téléphone</label>
+                                <input type="tel" id="contactPhone" placeholder="+225 07 00 00 00" />
+                            </div>
+                            <div class="form-group">
+                                <label>Sujet</label>
+                                <input type="text" id="contactSubject" placeholder="Demande de renseignement" />
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Message *</label>
+                            <textarea id="contactMessage" rows="4" placeholder="Décrivez votre projet ou votre demande..."></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-lg" style="width:100%;justify-content:center;"><i class="fas fa-paper-plane"></i> Envoyer</button>
+                    </form>
+                    <div class="form-success" id="contactSuccess">✅ Message envoyé ! Notre équipe vous répondra sous 24h.</div>
+                </div>
+            </div>
+        </section>
+    </div><!-- /page-contact -->
+
+    <!-- ============================================================ -->
+    <!-- ===== PAGE: MEMBERSHIP ===== -->
+    <!-- ============================================================ -->
+    <div class="page" id="page-membership">
+        <section class="membership-section">
+            <div class="membership-wrap">
+                <div class="membership-benefits">
+                    <div class="eyebrow">Adhésion</div>
+                    <h2 class="section-title">Rejoignez <span class="highlight">CACS Africa</span></h2>
+                    <p style="color:var(--text-secondary);margin-bottom:1.5rem;">Devenez membre de la plus grande chambre de commerce africaine et bénéficiez d'un réseau d'affaires exceptionnel.</p>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.6rem;">
+                        <div class="benefit"><i class="fas fa-check-circle"></i> Réseau de 1280+ entreprises</div>
+                        <div class="benefit"><i class="fas fa-check-circle"></i> Accès aux événements exclusifs</div>
+                        <div class="benefit"><i class="fas fa-check-circle"></i> Visibilité internationale</div>
+                        <div class="benefit"><i class="fas fa-check-circle"></i> Opportunités d'investissement</div>
+                        <div class="benefit"><i class="fas fa-check-circle"></i> Assistant IA personnalisé</div>
+                        <div class="benefit"><i class="fas fa-check-circle"></i> Support commercial dédié</div>
+                    </div>
+                    <div style="margin-top:1.2rem;padding:.6rem 1rem;background:rgba(13,48,130,0.04);border-radius:var(--radius-sm);border:1px solid rgba(13,48,130,0.08);font-size:.8rem;color:var(--text-secondary);">
+                        <i class="fas fa-users" style="color:var(--primary);"></i> Déjà 340+ partenaires nous font confiance.
+                    </div>
+                </div>
+                <div class="membership-form-card">
+                    <div class="form-header">
+                        <h3>Demande d'adhésion</h3>
+                        <p>Remplissez ce formulaire pour rejoindre la communauté.</p>
+                    </div>
+                    <form id="membershipForm">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Nom *</label>
+                                <input type="text" id="memName" placeholder="Dupont" />
+                            </div>
+                            <div class="form-group">
+                                <label>Prénom *</label>
+                                <input type="text" id="memFirstName" placeholder="Jean" />
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Email *</label>
+                                <input type="email" id="memEmail" placeholder="jean@exemple.com" />
+                            </div>
+                            <div class="form-group">
+                                <label>Téléphone *</label>
+                                <input type="tel" id="memPhone" placeholder="+225 07 00 00 00" />
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Entreprise *</label>
+                                <input type="text" id="memCompany" placeholder="Nom de votre entreprise" />
+                            </div>
+                            <div class="form-group">
+                                <label>Poste / Fonction</label>
+                                <input type="text" id="memPosition" placeholder="Directeur Général" />
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Pays *</label>
+                                <input type="text" id="memCountry" placeholder="Côte d'Ivoire" />
+                            </div>
+                            <div class="form-group">
+                                <label>Secteur d'activité</label>
+                                <input type="text" id="memSector" placeholder="Technologie, Agriculture..." />
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Site Web</label>
+                            <input type="text" id="memWebsite" placeholder="https://www.exemple.com" />
+                        </div>
+                        <div class="form-group">
+                            <label>Message / Motivation</label>
+                            <textarea id="memMessage" rows="3" placeholder="Pourquoi souhaitez-vous rejoindre CACS Africa ?"></textarea>
+                        </div>
+                        <div class="form-check">
+                            <input type="checkbox" id="memTerms" />
+                            <label for="memTerms">J'accepte les conditions d'adhésion *</label>
+                        </div>
+                        <button type="submit" class="btn btn-gold btn-lg" style="width:100%;justify-content:center;"><i class="fas fa-user-plus"></i> Soumettre ma demande</button>
+                    </form>
+                    <div class="form-success" id="memSuccess">✅ Demande soumise ! Notre équipe vous contactera sous 48h.</div>
+                </div>
+            </div>
+        </section>
+    </div><!-- /page-membership -->
+
+    <!-- ============================================================ -->
+    <!-- ===== CHATBOT WIDGET ===== -->
+    <!-- ============================================================ -->
+    <div id="chatbot-widget">
+        <button class="chat-toggle" id="chatToggle"><i class="fas fa-comment-dots"></i><span class="badge" id="chatBadge" style="display:none;">1</span></button>
+        <div class="chat-panel" id="chatPanel">
+            <div class="chat-header">
+                <h3><i class="fas fa-robot"></i> AgentIA</h3>
+                <div class="actions">
+                    <button id="chatClear"><i class="fas fa-trash-alt"></i></button>
+                    <button id="chatClose"><i class="fas fa-times"></i></button>
+                </div>
+            </div>
+            <div class="chat-messages" id="chatMessages"></div>
+            <div class="chat-suggestions" id="chatSuggestions">
+                <button data-question="Qu'est-ce que CACS Africa ?">CACS Africa</button>
+                <button data-question="Comment adhérer ?">Adhésion</button>
+                <button data-question="Quels sont les services ?">Services</button>
+                <button data-question="Contactez CACS">Contact</button>
+            </div>
+            <div class="chat-input">
+                <input type="text" id="chatInput" placeholder="Posez votre question..." />
+                <button id="chatSend"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- ===== SCRIPTS ===== -->
+    <!-- ============================================================ -->
+    <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,3365 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tableau de bord · CACS Africa</title>
+
+    <!-- ===== FONTS ===== -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+
+    <!-- ===== ICONS ===== -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+    <!-- ===== EXTERNAL LIBS ===== -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js">
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js">
+    </script>
+
+    <style>
+        /* ============================================================
+           CACS AFRICA – DASHBOARD THEME
+           Primary Blue:   #0D3082
+           Gold:           #F2B705
+           Red:            #E31E24
+           Green:          #009B4D
+           ============================================================ */
+        :root {
+            --primary: #0D3082;
+            --primary-dark: #091f55;
+            --primary-light: #1a4a9e;
+            --gold: #F2B705;
+            --gold-light: #fce8a0;
+            --red: #E31E24;
+            --green: #009B4D;
+            --bg: #F8FAFC;
+            --card: #FFFFFF;
+            --text: #1E293B;
+            --text-secondary: #64748B;
+            --border: #E2E8F0;
+            --radius: 20px;
+            --radius-sm: 12px;
+            --radius-xs: 8px;
+            --shadow: 0 8px 40px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 20px 80px rgba(0, 0, 0, 0.08);
+            --shadow-xl: 0 30px 100px rgba(0, 0, 0, 0.12);
+            --transition: 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            --font-body: 'Inter', sans-serif;
+            --font-display: 'Playfair Display', serif;
+            --sidebar-width: 270px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--font-body);
+            line-height: 1.7;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        ::selection {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        /* ===== TOAST ===== */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            padding: .6rem 1.4rem;
+            border-radius: var(--radius-sm);
+            color: #fff;
+            font-weight: 500;
+            z-index: 999999;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all .5s var(--transition);
+            box-shadow: var(--shadow-xl);
+            max-width: 380px;
+            font-size: .85rem;
+        }
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        .toast.success {
+            background: var(--green);
+        }
+        .toast.error {
+            background: var(--red);
+        }
+        .toast.info {
+            background: var(--primary);
+        }
+        .toast.warning {
+            background: var(--gold);
+            color: var(--text);
+        }
+
+        /* ===== BUTTONS ===== */
+        .btn {
+            font-family: var(--font-body);
+            font-size: .85rem;
+            font-weight: 600;
+            padding: .7rem 2rem;
+            border-radius: 50px;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: .6rem;
+            transition: all .3s var(--transition);
+            letter-spacing: .02em;
+        }
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+            box-shadow: 0 4px 20px rgba(13, 48, 130, 0.25);
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 35px rgba(13, 48, 130, 0.30);
+        }
+        .btn-gold {
+            background: var(--gold);
+            color: #fff;
+        }
+        .btn-gold:hover {
+            background: #d9a500;
+            transform: translateY(-2px);
+        }
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--border);
+            color: var(--text);
+        }
+        .btn-outline:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+        .btn-danger {
+            background: var(--red);
+            color: #fff;
+        }
+        .btn-danger:hover {
+            background: #c41a1f;
+        }
+        .btn-success {
+            background: var(--green);
+            color: #fff;
+        }
+        .btn-success:hover {
+            background: #007a3d;
+        }
+        .btn-sm {
+            padding: .35rem 1.4rem;
+            font-size: .75rem;
+        }
+        .btn-lg {
+            padding: .9rem 2.6rem;
+            font-size: .95rem;
+        }
+
+        /* ===== ADMIN LAYOUT ===== */
+        .admin-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* ===== TOP BAR ===== */
+        .topbar {
+            position: fixed;
+            top: 0;
+            left: var(--sidebar-width);
+            right: 0;
+            height: 64px;
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding: 0 2rem;
+            z-index: 50;
+            transition: left .3s var(--transition);
+        }
+        .topbar .right {
+            display: flex;
+            align-items: center;
+            gap: 1.2rem;
+        }
+        .topbar .notification-wrap {
+            position: relative;
+            cursor: pointer;
+        }
+        .topbar .notification-wrap .bell {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            transition: color .3s;
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 4px;
+        }
+        .topbar .notification-wrap .bell:hover {
+            color: var(--primary);
+        }
+        .topbar .notification-wrap .badge {
+            position: absolute;
+            top: -4px;
+            right: -6px;
+            background: var(--red);
+            color: #fff;
+            border-radius: 50%;
+            padding: 0.05rem 0.4rem;
+            font-size: 0.55rem;
+            font-weight: 700;
+            display: none;
+            min-width: 18px;
+            text-align: center;
+            line-height: 1.4;
+        }
+        .topbar .notification-dropdown {
+            position: absolute;
+            top: 44px;
+            right: -8px;
+            background: var(--card);
+            border-radius: var(--radius-sm);
+            box-shadow: var(--shadow-xl);
+            min-width: 320px;
+            max-height: 400px;
+            overflow-y: auto;
+            z-index: 1000;
+            padding: 0.5rem 0;
+            border: 1px solid var(--border);
+            display: none;
+        }
+        .topbar .notification-dropdown.open {
+            display: block;
+        }
+        .topbar .notification-dropdown .header {
+            padding: 0.6rem 1rem;
+            font-weight: 600;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: .85rem;
+        }
+        .topbar .notification-dropdown .header .mark-all {
+            font-size: .65rem;
+            font-weight: 500;
+            color: var(--primary);
+            cursor: pointer;
+        }
+        .topbar .notification-dropdown .header .mark-all:hover {
+            text-decoration: underline;
+        }
+        .topbar .notification-dropdown .list-item {
+            padding: 0.5rem 1rem;
+            border-bottom: 1px solid var(--border);
+            font-size: .8rem;
+            transition: background .2s;
+            cursor: default;
+        }
+        .topbar .notification-dropdown .list-item:hover {
+            background: var(--bg);
+        }
+        .topbar .notification-dropdown .list-item:last-child {
+            border-bottom: none;
+        }
+        .topbar .notification-dropdown .list-item .item-title {
+            font-weight: 600;
+            color: var(--text);
+        }
+        .topbar .notification-dropdown .list-item .item-desc {
+            color: var(--text-secondary);
+            font-size: .75rem;
+        }
+        .topbar .notification-dropdown .list-item .time {
+            color: var(--text-secondary);
+            font-size: .6rem;
+        }
+        .topbar .notification-dropdown .list-item .badge-type {
+            display: inline-block;
+            padding: .05rem .5rem;
+            border-radius: 30px;
+            font-size: .5rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-right: .4rem;
+        }
+        .topbar .notification-dropdown .list-item .badge-type.message {
+            background: rgba(13, 48, 130, 0.1);
+            color: var(--primary);
+        }
+        .topbar .notification-dropdown .list-item .badge-type.membership {
+            background: rgba(242, 183, 5, 0.15);
+            color: #8a6500;
+        }
+        .topbar .notification-dropdown .empty-state {
+            padding: 1.5rem 1rem;
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: .85rem;
+        }
+        .topbar .notification-dropdown .empty-state i {
+            font-size: 1.6rem;
+            opacity: 0.3;
+            display: block;
+            margin-bottom: .3rem;
+        }
+
+        .topbar .profile {
+            display: flex;
+            align-items: center;
+            gap: .6rem;
+            cursor: default;
+        }
+        .topbar .profile .avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: .85rem;
+        }
+        .topbar .profile .name {
+            font-size: .8rem;
+            font-weight: 500;
+            color: var(--text);
+        }
+
+        /* ===== SIDEBAR ===== */
+        .admin-sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            width: var(--sidebar-width);
+            background: var(--card);
+            border-right: 1px solid var(--border);
+            padding: 1.2rem 0.8rem;
+            overflow-y: auto;
+            z-index: 100;
+            transition: transform .3s var(--transition);
+            box-shadow: 2px 0 30px rgba(0, 0, 0, 0.02);
+            display: flex;
+            flex-direction: column;
+        }
+        .admin-sidebar .brand-side {
+            display: flex;
+            align-items: center;
+            gap: .7rem;
+            padding: 0 0.8rem 1.2rem 0.8rem;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 1.2rem;
+        }
+        .admin-sidebar .brand-side .logo-img {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-sm);
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+        .admin-sidebar .brand-side .text {
+            font-family: var(--font-display);
+            font-weight: 600;
+            font-size: 1rem;
+            color: var(--text);
+        }
+        .admin-sidebar .brand-side .text span {
+            color: var(--primary);
+        }
+        .admin-sidebar .brand-side .sub {
+            font-size: .5rem;
+            color: var(--text-secondary);
+            font-weight: 400;
+            display: block;
+            margin-top: -0.1rem;
+        }
+        .sidebar-nav {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            flex: 1;
+        }
+        .sidebar-nav .nav-label {
+            font-size: .55rem;
+            font-weight: 600;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            padding: 0.6rem 0.8rem 0.3rem;
+            opacity: .4;
+        }
+        .sidebar-nav li a {
+            display: flex;
+            align-items: center;
+            gap: .7rem;
+            padding: .6rem 0.9rem;
+            border-radius: var(--radius-sm);
+            color: var(--text-secondary);
+            font-size: .82rem;
+            font-weight: 500;
+            transition: all .25s var(--transition);
+            cursor: pointer;
+        }
+        .sidebar-nav li a i {
+            width: 18px;
+            text-align: center;
+            font-size: .9rem;
+        }
+        .sidebar-nav li a:hover {
+            background: rgba(13, 48, 130, 0.06);
+            color: var(--primary);
+        }
+        .sidebar-nav li a.active {
+            background: var(--primary);
+            color: #fff;
+            box-shadow: 0 4px 16px rgba(13, 48, 130, 0.25);
+        }
+        .sidebar-nav li a .badge {
+            margin-left: auto;
+            background: var(--red);
+            color: #fff;
+            font-size: .55rem;
+            font-weight: 700;
+            padding: .05rem .5rem;
+            border-radius: 30px;
+            min-width: 18px;
+            text-align: center;
+        }
+        .sidebar-nav li a .badge.success {
+            background: var(--green);
+        }
+        .sidebar-footer {
+            border-top: 1px solid var(--border);
+            padding-top: 0.8rem;
+            margin-top: 0.4rem;
+        }
+        .sidebar-footer .user {
+            display: flex;
+            align-items: center;
+            gap: .7rem;
+            padding: .4rem 0.6rem;
+            border-radius: var(--radius-sm);
+        }
+        .sidebar-footer .user .avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: .8rem;
+        }
+        .sidebar-footer .user .info .name {
+            font-size: .82rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+        .sidebar-footer .user .info .role {
+            font-size: .65rem;
+            color: var(--text-secondary);
+        }
+        .sidebar-footer .logout-btn {
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+            padding: .4rem 0.6rem;
+            border-radius: var(--radius-sm);
+            color: var(--red);
+            font-size: .78rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all .3s var(--transition);
+            margin-top: .2rem;
+        }
+        .sidebar-footer .logout-btn:hover {
+            background: rgba(227, 30, 36, 0.06);
+        }
+
+        /* ===== MAIN CONTENT ===== */
+        .admin-main {
+            margin-left: var(--sidebar-width);
+            margin-top: 64px;
+            flex: 1;
+            padding: 1.5rem 2rem 3rem;
+            min-height: 100vh;
+            transition: margin-left .3s var(--transition);
+        }
+        .admin-main .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .admin-main .page-header h1 {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+        .admin-main .page-header h1 small {
+            font-size: .8rem;
+            font-weight: 400;
+            color: var(--text-secondary);
+            display: block;
+            margin-top: .05rem;
+        }
+        .admin-main .page-header .actions {
+            display: flex;
+            gap: .5rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .admin-main .page-header .actions input,
+        .admin-main .page-header .actions select {
+            padding: .3rem .7rem;
+            border-radius: 30px;
+            border: 1px solid var(--border);
+            font-size: .75rem;
+            background: var(--bg);
+            font-family: var(--font-body);
+            transition: all .3s var(--transition);
+        }
+        .admin-main .page-header .actions input:focus,
+        .admin-main .page-header .actions select:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(13, 48, 130, 0.08);
+        }
+
+        .admin-section {
+            display: block;
+        }
+        .admin-section[style*="display:none"] {
+            display: none !important;
+        }
+
+        /* ===== STATS ===== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .stat-card {
+            background: var(--card);
+            padding: 1.2rem 1.2rem;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            transition: all .3s var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+        .stat-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--primary);
+            opacity: 0;
+            transition: opacity .3s;
+        }
+        .stat-card:hover::after {
+            opacity: 1;
+        }
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lg);
+        }
+        .stat-card .icon {
+            width: 42px;
+            height: 42px;
+            border-radius: var(--radius-xs);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            margin-bottom: .4rem;
+        }
+        .stat-card .icon.blue {
+            background: rgba(13, 48, 130, 0.08);
+            color: var(--primary);
+        }
+        .stat-card .icon.green {
+            background: rgba(0, 155, 77, 0.1);
+            color: var(--green);
+        }
+        .stat-card .icon.gold {
+            background: rgba(242, 183, 5, 0.1);
+            color: var(--gold);
+        }
+        .stat-card .icon.red {
+            background: rgba(227, 30, 36, 0.1);
+            color: var(--red);
+        }
+        .stat-card .number {
+            font-family: var(--font-display);
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--text);
+            line-height: 1.2;
+        }
+        .stat-card .label {
+            font-size: .75rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+        .stat-card .change {
+            font-size: .6rem;
+            font-weight: 600;
+            padding: .05rem .5rem;
+            border-radius: 30px;
+            display: inline-block;
+            margin-top: .1rem;
+        }
+        .stat-card .change.up {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        .stat-card .change.down {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        /* ===== CHARTS ===== */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .chart-card {
+            background: var(--card);
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            padding: 1.2rem 1.2rem 1.5rem;
+            box-shadow: var(--shadow);
+        }
+        .chart-card .head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: .6rem;
+        }
+        .chart-card .head h3 {
+            font-size: .85rem;
+            font-weight: 600;
+            font-family: var(--font-display);
+        }
+        .chart-card .head .label {
+            font-size: .65rem;
+            color: var(--text-secondary);
+        }
+        .chart-card .chart-wrap {
+            position: relative;
+            height: 180px;
+        }
+        .chart-card .chart-wrap canvas {
+            width: 100% !important;
+            height: 100% !important;
+        }
+        @media (max-width: 1024px) {
+            .charts-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        @media (max-width: 640px) {
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ===== TABLES (redesigned) ===== */
+        .table-card {
+            background: var(--card);
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            padding: 1.2rem 1.2rem 1.5rem;
+            box-shadow: var(--shadow);
+            margin-bottom: 1.2rem;
+            overflow: hidden;
+        }
+        .table-card .head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: .6rem;
+            margin-bottom: .8rem;
+        }
+        .table-card .head h3 {
+            font-size: .85rem;
+            font-weight: 600;
+            font-family: var(--font-display);
+            display: flex;
+            align-items: center;
+            gap: .4rem;
+        }
+        .table-card .head h3 i {
+            color: var(--primary);
+        }
+        .table-wrap {
+            overflow-x: auto;
+            margin: 0 -0.2rem;
+        }
+        .admin-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            font-size: .78rem;
+            background: #fff;
+            border-radius: var(--radius-sm);
+        }
+        .admin-table thead th {
+            background: var(--bg);
+            color: var(--text-secondary);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: .55rem;
+            letter-spacing: .06em;
+            padding: .7rem .8rem;
+            border-bottom: 2px solid var(--border);
+            text-align: left;
+            position: sticky;
+            top: 0;
+            z-index: 2;
+        }
+        .admin-table thead th i {
+            margin-right: .3rem;
+            opacity: 0.5;
+        }
+        .admin-table tbody tr {
+            transition: background .15s ease;
+            border-bottom: 1px solid var(--border);
+        }
+        .admin-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+        .admin-table tbody tr:hover {
+            background: #f8faff;
+        }
+        .admin-table td {
+            padding: .6rem .8rem;
+            vertical-align: middle;
+            border-bottom: 1px solid #f0f2f6;
+            font-size: .78rem;
+        }
+        .admin-table tbody tr:nth-child(even) {
+            background: #fafcff;
+        }
+        .admin-table tbody tr:nth-child(even):hover {
+            background: #f5f8fe;
+        }
+
+        /* Badges */
+        .admin-table .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: .2rem;
+            padding: .15rem .6rem;
+            border-radius: 30px;
+            font-size: .55rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .04em;
+        }
+        .badge-pending {
+            background: var(--gold);
+            color: #78350f;
+        }
+        .badge-pending i {
+            color: #78350f;
+        }
+        .badge-approved {
+            background: var(--green);
+            color: #fff;
+        }
+        .badge-approved i {
+            color: #fff;
+        }
+        .badge-rejected {
+            background: var(--red);
+            color: #fff;
+        }
+        .badge-rejected i {
+            color: #fff;
+        }
+        .badge-replied {
+            background: var(--primary);
+            color: #fff;
+        }
+        .badge-replied i {
+            color: #fff;
+        }
+
+        .reply-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: .2rem;
+            padding: .05rem .5rem;
+            border-radius: 30px;
+            font-size: .55rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .04em;
+        }
+        .reply-badge.none {
+            background: #e2e8f0;
+            color: #64748b;
+        }
+        .reply-badge.ai-generated {
+            background: #a78bfa;
+            color: #2e1065;
+        }
+        .reply-badge.outlook-sent {
+            background: #60a5fa;
+            color: #1e3a8a;
+        }
+        .reply-badge.manual {
+            background: var(--green);
+            color: #fff;
+        }
+        .reply-badge.auto {
+            background: var(--gold);
+            color: #78350f;
+        }
+        .reply-badge.prepared {
+            background: #a78bfa;
+            color: #2e1065;
+        }
+        .reply-badge.sent {
+            background: var(--green);
+            color: #fff;
+        }
+
+        /* Action buttons in tables */
+        .admin-table .actions {
+            display: flex;
+            gap: .3rem;
+            flex-wrap: wrap;
+        }
+        .admin-table .actions button {
+            padding: .15rem .5rem;
+            border: none;
+            border-radius: 20px;
+            font-size: .6rem;
+            cursor: pointer;
+            transition: all .2s var(--transition);
+            font-family: var(--font-body);
+            white-space: nowrap;
+            color: #fff;
+            display: inline-flex;
+            align-items: center;
+            gap: .2rem;
+        }
+        .admin-table .actions button:hover {
+            transform: scale(1.05);
+        }
+        .admin-table .actions button i {
+            font-size: .55rem;
+        }
+        .btn-approve {
+            background: var(--green);
+        }
+        .btn-reject {
+            background: var(--red);
+        }
+        .btn-delete-msg {
+            background: #94a3b8;
+        }
+        .btn-reply-mail {
+            background: #8B5CF6;
+        }
+        .btn-ai-reply {
+            background: #8B5CF6;
+        }
+        .btn-view-reply {
+            background: #60a5fa;
+        }
+        .admin-empty {
+            text-align: center;
+            padding: 1.5rem 1rem;
+            color: var(--text-secondary);
+        }
+        .admin-empty i {
+            font-size: 1.6rem;
+            color: var(--primary);
+            margin-bottom: .4rem;
+            display: block;
+            opacity: 0.3;
+        }
+
+        /* ===== SITE SETTINGS (redesigned) ===== */
+        .site-settings-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+        .settings-card {
+            background: var(--card);
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            padding: 1.5rem 1.8rem;
+            box-shadow: var(--shadow);
+            transition: all .3s var(--transition);
+        }
+        .settings-card:hover {
+            box-shadow: var(--shadow-lg);
+            border-color: var(--primary);
+        }
+        .settings-card .card-header {
+            display: flex;
+            align-items: center;
+            gap: .6rem;
+            margin-bottom: 1rem;
+            padding-bottom: .6rem;
+            border-bottom: 1px solid var(--border);
+        }
+        .settings-card .card-header i {
+            font-size: 1.1rem;
+            color: var(--primary);
+            width: 24px;
+            text-align: center;
+        }
+        .settings-card .card-header h3 {
+            font-size: .9rem;
+            font-weight: 600;
+            font-family: var(--font-display);
+        }
+        .settings-card .card-header .badge-opt {
+            margin-left: auto;
+            font-size: .55rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            padding: .05rem .6rem;
+            border-radius: 30px;
+            background: var(--bg);
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
+        }
+        .settings-card .form-group {
+            margin-bottom: .8rem;
+        }
+        .settings-card .form-group label {
+            font-size: .6rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .04em;
+            color: var(--text-secondary);
+            display: block;
+            margin-bottom: .2rem;
+        }
+        .settings-card .form-group label .required {
+            color: var(--red);
+        }
+        .settings-card .form-group input,
+        .settings-card .form-group select {
+            width: 100%;
+            padding: .5rem .8rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xs);
+            font-family: var(--font-body);
+            font-size: .82rem;
+            background: var(--bg);
+            transition: all .3s var(--transition);
+            color: var(--text);
+        }
+        .settings-card .form-group input:focus,
+        .settings-card .form-group select:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(13, 48, 130, 0.08);
+        }
+        .settings-card .form-group .helper {
+            font-size: .65rem;
+            color: var(--text-secondary);
+            margin-top: .1rem;
+        }
+        .settings-card .form-actions {
+            margin-top: 1rem;
+            padding-top: .8rem;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: .5rem;
+            justify-content: flex-end;
+        }
+        @media (max-width: 860px) {
+            .site-settings-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ===== AI SETTINGS ===== */
+        .ai-settings .form-group {
+            margin-bottom: 1rem;
+        }
+        .ai-settings label {
+            font-size: .65rem;
+            font-weight: 600;
+            letter-spacing: .04em;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            display: block;
+            margin-bottom: .2rem;
+        }
+        .ai-settings input[type="text"],
+        .ai-settings input[type="password"],
+        .ai-settings input[type="email"],
+        .ai-settings select {
+            width: 100%;
+            padding: .5rem .8rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xs);
+            font-family: var(--font-body);
+            font-size: .82rem;
+            background: var(--bg);
+            transition: all .3s var(--transition);
+            color: var(--text);
+        }
+        .ai-settings input:focus,
+        .ai-settings select:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(13, 48, 130, 0.08);
+        }
+        .ai-settings .toggle-wrap {
+            display: flex;
+            align-items: center;
+            gap: .8rem;
+            padding: .3rem 0;
+            flex-wrap: wrap;
+        }
+        .ai-settings .toggle-wrap input[type="checkbox"] {
+            width: 44px;
+            height: 24px;
+            appearance: none;
+            background: #cbd5e1;
+            border-radius: 30px;
+            position: relative;
+            cursor: pointer;
+            transition: all .3s var(--transition);
+            flex-shrink: 0;
+        }
+        .ai-settings .toggle-wrap input[type="checkbox"]:checked {
+            background: var(--primary);
+        }
+        .ai-settings .toggle-wrap input[type="checkbox"]::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #fff;
+            transition: all .3s var(--transition);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        }
+        .ai-settings .toggle-wrap input[type="checkbox"]:checked::after {
+            left: 22px;
+        }
+        .ai-settings .toggle-wrap .toggle-label {
+            font-size: .78rem;
+            color: var(--text);
+        }
+        .ai-settings .toggle-wrap .status {
+            font-size: .65rem;
+            font-weight: 600;
+            padding: .1rem .6rem;
+            border-radius: 30px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+        }
+        .ai-settings .toggle-wrap .status.on {
+            background: #d1fae5;
+            color: #065f46;
+            border-color: var(--green);
+        }
+        .ai-settings .toggle-wrap .status.off {
+            background: #fee2e2;
+            color: #991b1b;
+            border-color: var(--red);
+        }
+        .ai-settings .auto-reply-info {
+            background: #f8f6ff;
+            border-left: 3px solid var(--primary);
+            padding: .6rem 1rem;
+            border-radius: var(--radius-xs);
+            margin: .3rem 0 .6rem;
+        }
+        .ai-settings .auto-reply-info p {
+            font-size: .78rem;
+            color: var(--text-secondary);
+            margin: 0;
+        }
+        .ai-settings .auto-reply-info i {
+            color: var(--primary);
+            margin-right: .3rem;
+        }
+        .ai-settings .file-upload-area {
+            border: 2px dashed var(--border);
+            border-radius: var(--radius-sm);
+            padding: 1.2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all .3s var(--transition);
+            background: var(--bg);
+            position: relative;
+        }
+        .ai-settings .file-upload-area:hover {
+            border-color: var(--primary);
+            background: rgba(13, 48, 130, 0.02);
+        }
+        .ai-settings .file-upload-area input[type="file"] {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+        .ai-settings .file-upload-area .icon {
+            font-size: 1.4rem;
+            color: var(--primary);
+            margin-bottom: .1rem;
+        }
+        .ai-settings .file-upload-area p {
+            font-size: .78rem;
+            color: var(--text-secondary);
+        }
+        .ai-settings .pdf-preview {
+            margin-top: .6rem;
+            padding: .6rem .8rem;
+            background: var(--bg);
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            display: none;
+        }
+        .ai-settings .pdf-preview .meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: .3rem;
+        }
+        .ai-settings .pdf-preview .meta span {
+            font-size: .75rem;
+            color: var(--text-secondary);
+        }
+        .ai-settings .pdf-preview .meta .name {
+            font-weight: 600;
+            color: var(--text);
+        }
+        .ai-settings .pdf-preview .actions {
+            display: flex;
+            gap: .3rem;
+            margin-top: .3rem;
+            flex-wrap: wrap;
+        }
+        .ai-settings .pdf-preview .actions button {
+            padding: .15rem .7rem;
+            border: none;
+            border-radius: 30px;
+            font-family: var(--font-body);
+            font-size: .65rem;
+            cursor: pointer;
+            transition: all .3s var(--transition);
+            color: #fff;
+        }
+        .ai-settings .pdf-preview .actions .btn-replace {
+            background: var(--primary);
+        }
+        .ai-settings .pdf-preview .actions .btn-delete-pdf {
+            background: var(--red);
+        }
+        .ai-settings .pdf-preview .actions .btn-view {
+            background: var(--primary);
+        }
+        .ai-settings .test-result {
+            margin-top: .5rem;
+            padding: .4rem .8rem;
+            border-radius: var(--radius-sm);
+            display: none;
+            font-size: .8rem;
+        }
+        .ai-settings .test-result.success {
+            background: #d1fae5;
+            color: #065f46;
+            display: block;
+        }
+        .ai-settings .test-result.error {
+            background: #fee2e2;
+            color: #991b1b;
+            display: block;
+        }
+
+        /* ===== MODALS ===== */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(11, 15, 28, 0.5);
+            backdrop-filter: blur(6px);
+            z-index: 99999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+        .modal-overlay.open {
+            display: flex;
+        }
+        .modal {
+            background: var(--card);
+            border-radius: var(--radius);
+            max-width: 660px;
+            width: 100%;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: var(--shadow-xl);
+            border: 1px solid var(--border);
+            animation: scaleIn 0.3s var(--transition);
+        }
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.94);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        .modal-header {
+            padding: .8rem 1.4rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+        .modal-header h3 {
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+            font-family: var(--font-display);
+        }
+        .modal-header h3 i {
+            color: var(--primary);
+        }
+        .modal-header .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            color: var(--text-secondary);
+            transition: color .3s var(--transition);
+        }
+        .modal-header .close-btn:hover {
+            color: var(--text);
+        }
+        .modal-body {
+            padding: 1.2rem 1.4rem;
+            overflow-y: auto;
+            flex: 1;
+        }
+        .modal-body .loading-state {
+            text-align: center;
+            padding: 1.5rem 0;
+            color: var(--text-secondary);
+        }
+        .modal-body .loading-state .spinner {
+            display: inline-block;
+            width: 32px;
+            height: 32px;
+            border: 3px solid var(--border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-bottom: .5rem;
+        }
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+        .modal-body .response-area {
+            display: none;
+        }
+        .modal-body .response-area .context {
+            font-size: .7rem;
+            color: var(--text-secondary);
+            background: var(--bg);
+            padding: .4rem .8rem;
+            border-radius: var(--radius-xs);
+            margin-bottom: .6rem;
+            border-left: 3px solid var(--primary);
+        }
+        .modal-body .response-area label {
+            font-size: .6rem;
+            font-weight: 600;
+            letter-spacing: .06em;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            display: block;
+            margin-bottom: .2rem;
+        }
+        .modal-body .response-area textarea {
+            width: 100%;
+            min-height: 160px;
+            padding: .6rem .8rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xs);
+            font-family: var(--font-body);
+            font-size: .82rem;
+            resize: vertical;
+            transition: all .3s var(--transition);
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+        .modal-body .response-area textarea:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(13, 48, 130, 0.08);
+        }
+        .modal-footer {
+            padding: .6rem 1.4rem 1rem;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: .5rem;
+            justify-content: flex-end;
+            flex-shrink: 0;
+            flex-wrap: wrap;
+        }
+        .modal-footer .btn {
+            font-size: .75rem;
+            padding: .4rem 1.2rem;
+        }
+
+        .confirm-modal .modal {
+            max-width: 420px;
+        }
+        .confirm-modal .modal-body {
+            text-align: center;
+            padding: 1.5rem 1.5rem 0.5rem;
+        }
+        .confirm-modal .modal-body .icon {
+            font-size: 2.4rem;
+            color: var(--gold);
+            margin-bottom: .4rem;
+        }
+        .confirm-modal .modal-body .icon.danger {
+            color: var(--red);
+        }
+        .confirm-modal .modal-body p {
+            font-size: .95rem;
+            color: var(--text-secondary);
+        }
+        .confirm-modal .modal-footer {
+            justify-content: center;
+            border-top: none;
+            padding-top: 0;
+        }
+
+        .reply-modal .original {
+            background: var(--bg);
+            padding: .6rem .8rem;
+            border-radius: var(--radius-xs);
+            border-left: 3px solid var(--primary);
+            margin-bottom: .8rem;
+        }
+        .reply-modal .original .label {
+            font-size: .6rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            letter-spacing: .06em;
+        }
+        .reply-modal .original .content {
+            font-size: .82rem;
+            color: var(--text);
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        .reply-modal .reply {
+            background: #f8f6ff;
+            padding: .6rem .8rem;
+            border-radius: var(--radius-xs);
+            border-left: 3px solid var(--primary);
+            margin-bottom: .6rem;
+        }
+        .reply-modal .reply .label {
+            font-size: .6rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            letter-spacing: .06em;
+        }
+        .reply-modal .reply .content {
+            font-size: .82rem;
+            color: var(--text);
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        .reply-modal .meta {
+            font-size: .65rem;
+            color: var(--text-secondary);
+            display: flex;
+            gap: .8rem;
+            flex-wrap: wrap;
+            padding-top: .3rem;
+            border-top: 1px solid var(--border);
+        }
+        .reply-modal .meta span {
+            display: flex;
+            align-items: center;
+            gap: .2rem;
+        }
+        .reply-modal .meta i {
+            color: var(--primary);
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media(max-width:1024px) {
+            .admin-sidebar {
+                transform: translateX(-100%);
+                width: 270px;
+            }
+            .admin-sidebar.open {
+                transform: translateX(0);
+            }
+            .topbar {
+                left: 0;
+            }
+            .admin-main {
+                margin-left: 0;
+                padding: 1rem 1.2rem;
+            }
+            .sidebar-overlay {
+                display: none;
+                position: fixed;
+                inset: 0;
+                background: rgba(11, 15, 28, 0.3);
+                z-index: 99;
+                top: 0;
+            }
+            .sidebar-overlay.active {
+                display: block;
+            }
+            .charts-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        @media(max-width:860px) {
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .admin-main .page-header h1 {
+                font-size: 1.1rem;
+            }
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        @media(max-width:480px) {
+            .admin-main {
+                padding: .6rem;
+            }
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            .modal-footer {
+                flex-direction: column;
+            }
+            .modal-footer .btn {
+                width: 100%;
+                justify-content: center;
+            }
+            .topbar {
+                padding: 0 1rem;
+            }
+            .topbar .profile .name {
+                display: none;
+            }
+            .topbar .notification-dropdown {
+                min-width: 280px;
+                right: -12px;
+            }
+        }
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-dark);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== TOAST ===== -->
+    <div class="toast" id="toast"></div>
+
+    <!-- ============================================================ -->
+    <!-- ===== CONFIRMATION MODAL ===== -->
+    <!-- ============================================================ -->
+    <div class="modal-overlay confirm-modal" id="confirmModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="confirmTitle"><i class="fas fa-exclamation-triangle"></i> Confirmation</h3>
+                <button class="close-btn" id="confirmClose">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="icon" id="confirmIcon"><i class="fas fa-question-circle"></i></div>
+                <p id="confirmMessage">Êtes-vous sûr ?</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="confirmCancel">Annuler</button>
+                <button class="btn btn-danger" id="confirmOk">Confirmer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- ===== ADMIN LAYOUT ===== -->
+    <!-- ============================================================ -->
+    <div class="admin-layout">
+
+        <!-- ===== SIDEBAR OVERLAY (mobile) ===== -->
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+        <!-- ===== SIDEBAR ===== -->
+        <aside class="admin-sidebar" id="adminSidebar">
+            <div class="brand-side">
+                <img src="image/logo.jpeg" alt="CACS Africa" class="logo-img" />
+                <div class="text">CACS <span>Africa</span><span class="sub">Administration</span></div>
+            </div>
+            <ul class="sidebar-nav">
+                <li class="nav-label">Navigation</li>
+                <li><a class="active" data-section="dashboard"><i class="fas fa-th-large"></i> Tableau de bord</a></li>
+                <li><a data-section="messages"><i class="fas fa-inbox"></i> Messages <span class="badge" id="sidebarMessagesBadge">0</span></a></li>
+                <li><a data-section="memberships"><i class="fas fa-address-card"></i> Adhésions <span class="badge" id="sidebarMembershipsBadge">0</span></a></li>
+                <li class="nav-label" style="margin-top:.6rem;">Configuration</li>
+                <li><a data-section="ai-settings"><i class="fas fa-robot"></i> IA &amp; Auto-Reply</a></li>
+                <li><a data-section="site-settings"><i class="fas fa-cog"></i> Paramètres du site</a></li>
+                <li><a data-section="public-site" href="index.html" style="color:var(--text-secondary);"><i class="fas fa-external-link-alt"></i> Voir le site</a></li>
+            </ul>
+            <div class="sidebar-footer">
+                <div class="user">
+                    <div class="avatar">A</div>
+                    <div class="info">
+                        <div class="name">Administrateur</div>
+                        <div class="role">Super Admin</div>
+                    </div>
+                </div>
+                <div class="logout-btn" id="adminLogout"><i class="fas fa-sign-out-alt"></i> Déconnexion</div>
+            </div>
+        </aside>
+
+        <!-- ===== TOP BAR ===== -->
+        <header class="topbar" id="topbar">
+            <div class="right">
+                <!-- Notification -->
+                <div class="notification-wrap" id="notifWrap">
+                    <button class="bell" id="topbarBell" aria-label="Notifications">
+                        <i class="fas fa-bell"></i>
+                    </button>
+                    <span class="badge" id="topbarBadge">0</span>
+                    <div class="notification-dropdown" id="topbarNotifDropdown">
+                        <div class="header">
+                            <span>Notifications</span>
+                            <span class="mark-all" id="markAllNotif">Tout marquer comme lu</span>
+                        </div>
+                        <div id="topbarNotifList"></div>
+                    </div>
+                </div>
+                <!-- Profile -->
+                <div class="profile">
+                    <div class="avatar">A</div>
+                    <span class="name">Admin</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- ===== MAIN CONTENT ===== -->
+        <main class="admin-main" id="adminMain">
+
+            <!-- ===== SECTION: DASHBOARD ===== -->
+            <div class="admin-section" id="section-dashboard">
+                <div class="page-header">
+                    <div><h1>Tableau de bord <small>Vue d'ensemble</small></h1></div>
+                    <div class="actions">
+                        <button class="btn btn-primary btn-sm" id="refreshDashboard"><i class="fas fa-sync"></i> Rafraîchir</button>
+                        <button class="btn btn-gold btn-sm" id="exportAllCsv"><i class="fas fa-file-csv"></i> Exporter</button>
+                    </div>
+                </div>
+
+                <div class="stats-grid" id="statsGrid">
+                    <div class="stat-card">
+                        <div class="icon blue"><i class="fas fa-envelope"></i></div>
+                        <div class="number" id="statTotalMessages">0</div>
+                        <div class="label">Messages reçus</div>
+                        <span class="change up">+8%</span>
+                    </div>
+                    <div class="stat-card">
+                        <div class="icon gold"><i class="fas fa-clock"></i></div>
+                        <div class="number" id="statPendingMessages">0</div>
+                        <div class="label">Messages en attente</div>
+                        <span class="change down">-3%</span>
+                    </div>
+                    <div class="stat-card">
+                        <div class="icon green"><i class="fas fa-check-circle"></i></div>
+                        <div class="number" id="statApprovedMessages">0</div>
+                        <div class="label">Messages approuvés</div>
+                        <span class="change up">+15%</span>
+                    </div>
+                    <div class="stat-card">
+                        <div class="icon gold"><i class="fas fa-users"></i></div>
+                        <div class="number" id="statTotalMemberships">0</div>
+                        <div class="label">Adhésions reçues</div>
+                        <span class="change up">+12%</span>
+                    </div>
+                    <div class="stat-card">
+                        <div class="icon red"><i class="fas fa-clock"></i></div>
+                        <div class="number" id="statPendingMemberships">0</div>
+                        <div class="label">Adhésions en attente</div>
+                        <span class="change down">-2%</span>
+                    </div>
+                    <div class="stat-card">
+                        <div class="icon green"><i class="fas fa-check-circle"></i></div>
+                        <div class="number" id="statApprovedMemberships">0</div>
+                        <div class="label">Adhésions approuvées</div>
+                        <span class="change up">+18%</span>
+                    </div>
+                    <div class="stat-card">
+                        <div class="icon blue"><i class="fas fa-reply-all"></i></div>
+                        <div class="number" id="statRepliesCount">0</div>
+                        <div class="label">Réponses envoyées</div>
+                        <span class="change up">+22%</span>
+                    </div>
+                </div>
+
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <div class="head"><h3><i class="fas fa-chart-bar" style="color:var(--primary);"></i> Messages (7j)</h3><span class="label">bar</span></div>
+                        <div class="chart-wrap"><canvas id="messagesChart"></canvas></div>
+                    </div>
+                    <div class="chart-card">
+                        <div class="head"><h3><i class="fas fa-chart-line" style="color:var(--gold);"></i> Adhésions (7j)</h3><span class="label">line</span></div>
+                        <div class="chart-wrap"><canvas id="membershipsChart"></canvas></div>
+                    </div>
+                    <div class="chart-card">
+                        <div class="head"><h3><i class="fas fa-chart-pie" style="color:var(--green);"></i> Statut des messages</h3><span class="label">donut</span></div>
+                        <div class="chart-wrap"><canvas id="statusChart"></canvas></div>
+                    </div>
+                </div>
+
+                <div class="table-card">
+                    <div class="head"><h3><i class="fas fa-bolt"></i> Activité récente</h3><span style="font-size:.65rem;color:var(--text-secondary);">5 dernières actions</span></div>
+                    <div class="table-wrap">
+                        <table class="admin-table">
+                            <thead><tr><th><i class="fas fa-tag"></i> Type</th><th><i class="fas fa-info-circle"></i> Détail</th><th><i class="fas fa-circle"></i> Statut</th><th><i class="fas fa-calendar"></i> Date</th></tr></thead>
+                            <tbody id="recentActivityBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== SECTION: MESSAGES ===== -->
+            <div class="admin-section" id="section-messages" style="display:none;">
+                <div class="page-header">
+                    <div><h1>Messages <small>Gestion des contacts</small></h1></div>
+                    <div class="actions">
+                        <input type="text" id="msgSearch" placeholder="Rechercher..." />
+                        <select id="msgFilter">
+                            <option value="all">Tous</option>
+                            <option value="pending">En attente</option>
+                            <option value="approved">Approuvés</option>
+                            <option value="rejected">Rejetés</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="table-card">
+                    <div class="table-wrap">
+                        <table class="admin-table">
+                            <thead><tr><th><i class="fas fa-user"></i> Nom</th><th><i class="fas fa-envelope"></i> Email</th><th><i class="fas fa-tag"></i> Sujet</th><th><i class="fas fa-file-alt"></i> Message</th><th><i class="fas fa-calendar"></i> Date</th><th><i class="fas fa-reply"></i> Réponse</th><th><i class="fas fa-circle"></i> Statut</th><th><i class="fas fa-tools"></i> Actions</th></tr></thead>
+                            <tbody id="msgTableBody"></tbody>
+                        </table>
+                    </div>
+                    <div id="msgEmpty" class="admin-empty"><i class="fas fa-envelope-open"></i><p>Aucun message.</p></div>
+                </div>
+            </div>
+
+            <!-- ===== SECTION: MEMBERSHIPS ===== -->
+            <div class="admin-section" id="section-memberships" style="display:none;">
+                <div class="page-header">
+                    <div><h1>Adhésions <small>Gestion des demandes d'adhésion</small></h1></div>
+                    <div class="actions">
+                        <input type="text" id="membershipSearch" placeholder="Rechercher..." />
+                        <select id="membershipFilter">
+                            <option value="all">Tous</option>
+                            <option value="pending">En attente</option>
+                            <option value="approved">Approuvés</option>
+                            <option value="rejected">Rejetés</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="table-card">
+                    <div class="table-wrap">
+                        <table class="admin-table">
+                            <thead><tr><th><i class="fas fa-user"></i> Nom</th><th><i class="fas fa-envelope"></i> Email</th><th><i class="fas fa-building"></i> Entreprise</th><th><i class="fas fa-map-marker-alt"></i> Pays</th><th><i class="fas fa-calendar"></i> Date</th><th><i class="fas fa-reply"></i> Réponse</th><th><i class="fas fa-circle"></i> Statut</th><th><i class="fas fa-tools"></i> Actions</th></tr></thead>
+                            <tbody id="membershipTableBody"></tbody>
+                        </table>
+                    </div>
+                    <div id="membershipEmpty" class="admin-empty"><i class="fas fa-address-card"></i><p>Aucune demande d'adhésion.</p></div>
+                </div>
+            </div>
+
+            <!-- ===== SECTION: AI SETTINGS ===== -->
+            <div class="admin-section" id="section-ai-settings" style="display:none;">
+                <div class="page-header"><div><h1>IA &amp; Auto-Reply <small>Configuration</small></h1></div></div>
+                <div class="table-card">
+                    <div class="ai-settings">
+                        <form id="aiSettingsForm">
+                            <div class="form-group" style="background:#f8f6ff;padding:1rem 1.2rem;border-radius:var(--radius-sm);border:1px solid #e8e0f0;">
+                                <label style="font-size:.75rem;color:var(--text);"><i class="fas fa-bolt" style="color:var(--primary);"></i> Auto-réponse IA – Messages</label>
+                                <div class="toggle-wrap">
+                                    <input type="checkbox" id="autoReplyToggle" />
+                                    <span class="toggle-label">Activer</span>
+                                    <span class="status off" id="autoReplyStatus">Désactivé</span>
+                                </div>
+                                <div class="auto-reply-info"><p><i class="fas fa-info-circle"></i> Pour les messages de contact généraux.</p></div>
+                            </div>
+
+                            <div class="form-group" style="background:#f8f6ff;padding:1rem 1.2rem;border-radius:var(--radius-sm);border:1px solid #e8e0f0;margin-top:1rem;">
+                                <label style="font-size:.75rem;color:var(--text);"><i class="fas fa-users" style="color:var(--primary);"></i> Auto-réponse IA – Adhésions</label>
+                                <div class="toggle-wrap">
+                                    <input type="checkbox" id="membershipAutoReplyToggle" />
+                                    <span class="toggle-label">Activer</span>
+                                    <span class="status off" id="membershipAutoReplyStatus">Désactivé</span>
+                                </div>
+                                <div class="auto-reply-info"><p><i class="fas fa-info-circle"></i> Pour les demandes d'adhésion.</p></div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Fournisseur IA</label>
+                                <select id="aiProvider">
+                                    <option value="gemini">Google Gemini</option>
+                                    <option value="mistral">Mistral AI</option>
+                                    <option value="openai">OpenAI</option>
+                                    <option value="claude">Anthropic Claude</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Clé API</label>
+                                <input type="password" id="geminiApiKey" placeholder="Entrez votre clé API" />
+                            </div>
+
+                            <div class="form-group">
+                                <label>Configuration Gmail</label>
+                                <input type="email" id="gmailUser" placeholder="votre.email@gmail.com" />
+                                <input type="password" id="gmailAppPassword" placeholder="Mot de passe d'application" style="margin-top:.3rem;" />
+                            </div>
+
+                            <div class="form-group">
+                                <label>Chatbot</label>
+                                <div class="toggle-wrap">
+                                    <input type="checkbox" id="chatbotEnabled" checked />
+                                    <span class="toggle-label">Activer</span>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Base de connaissances (PDF/JSON)</label>
+                                <div class="file-upload-area" id="pdfUploadArea">
+                                    <input type="file" id="pdfFileInput" accept=".pdf,.json" />
+                                    <div class="icon"><i class="fas fa-cloud-upload-alt"></i></div>
+                                    <p>Cliquez ou glissez-déposez</p>
+                                </div>
+                                <div class="pdf-preview" id="pdfPreview">
+                                    <div class="meta">
+                                        <span class="name" id="pdfName">document.pdf</span>
+                                        <span id="pdfSize">0 KB</span>
+                                        <span id="pdfDate">—</span>
+                                    </div>
+                                    <div class="actions">
+                                        <button class="btn-view" id="pdfViewBtn"><i class="fas fa-eye"></i> Voir</button>
+                                        <button class="btn-replace" id="pdfReplaceBtn"><i class="fas fa-sync"></i> Remplacer</button>
+                                        <button class="btn-delete-pdf" id="pdfDeleteBtn"><i class="fas fa-trash"></i> Supprimer</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <button type="button" id="testApiBtn" class="btn btn-primary btn-sm"><i class="fas fa-vial"></i> Tester</button>
+                                <div class="test-result" id="testResult"></div>
+                            </div>
+
+                            <div class="form-group">
+                                <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Enregistrer</button>
+                            </div>
+                        </form>
+                        <div id="aiSettingsSuccess" style="display:none;margin-top:.8rem;padding:.6rem;background:var(--green);color:#fff;border-radius:var(--radius-sm);text-align:center;font-size:.85rem;">✅ Paramètres enregistrés.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== SECTION: SITE SETTINGS (redesigned) ===== -->
+            <div class="admin-section" id="section-site-settings" style="display:none;">
+                <div class="page-header">
+                    <div><h1>Paramètres du site <small>Personnalisation</small></h1></div>
+                </div>
+
+                <div class="site-settings-grid">
+                    <!-- CARD 1: Brand & Agent -->
+                    <div class="settings-card">
+                        <div class="card-header">
+                            <i class="fas fa-palette"></i>
+                            <h3>Identité & Agent IA</h3>
+                            <span class="badge-opt">principal</span>
+                        </div>
+                        <form id="settingsFormBrand">
+                            <div class="form-group">
+                                <label>Nom du site <span class="required">*</span></label>
+                                <input type="text" id="siteName" value="CACS Africa" />
+                                <div class="helper">Affiché dans l'en-tête du site.</div>
+                            </div>
+                            <div class="form-group">
+                                <label>Slogan</label>
+                                <input type="text" id="siteTagline" value="Chambre Africaine du Commerce" />
+                            </div>
+                            <div class="form-group" style="border-top:1px solid var(--border);padding-top:.8rem;margin-top:.4rem;">
+                                <label style="color:var(--primary);">Agent IA</label>
+                            </div>
+                            <div class="form-group">
+                                <label>Nom de l'agent</label>
+                                <input type="text" id="agentName" value="AgentIA" />
+                            </div>
+                            <div class="form-group">
+                                <label>Description</label>
+                                <input type="text" id="agentDesc" value="L'assistant intelligent de votre site." />
+                            </div>
+                            <div class="form-group">
+                                <label>Message d'accueil</label>
+                                <input type="text" id="agentWelcome" value="👋 Posez-moi une question, je vous répondrai." />
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-save"></i> Enregistrer</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- CARD 2: Contact & Social -->
+                    <div class="settings-card">
+                        <div class="card-header">
+                            <i class="fas fa-address-book"></i>
+                            <h3>Coordonnées</h3>
+                            <span class="badge-opt">contact</span>
+                        </div>
+                        <form id="settingsFormContact">
+                            <div class="form-group">
+                                <label>Email de contact <span class="required">*</span></label>
+                                <input type="email" id="siteEmail" value="contact@cacs-africa.org" />
+                                <div class="helper">L'adresse email publique de votre organisation.</div>
+                            </div>
+                            <div class="form-group">
+                                <label>Téléphone</label>
+                                <input type="text" id="sitePhone" value="+212 6xx-xxxxxx" />
+                            </div>
+                            <div class="form-group">
+                                <label>Adresse</label>
+                                <input type="text" id="siteAddress" value="Abidjan, Côte d'Ivoire" placeholder="Votre adresse" />
+                            </div>
+                            <div class="form-group" style="border-top:1px solid var(--border);padding-top:.8rem;margin-top:.4rem;">
+                                <label style="color:var(--primary);">Réseaux sociaux</label>
+                                <div class="helper">Liens vers vos profils sociaux.</div>
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fab fa-linkedin-in" style="color:#0A66C2;"></i> LinkedIn</label>
+                                <input type="text" id="socialLinkedin" value="https://linkedin.com/company/cacs-africa" placeholder="https://linkedin.com/..." />
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fab fa-twitter" style="color:#1DA1F2;"></i> Twitter / X</label>
+                                <input type="text" id="socialTwitter" value="https://twitter.com/cacs_africa" placeholder="https://twitter.com/..." />
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fab fa-youtube" style="color:#FF0000;"></i> YouTube</label>
+                                <input type="text" id="socialYoutube" value="https://youtube.com/c/cacs-africa" placeholder="https://youtube.com/..." />
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-save"></i> Enregistrer</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- CARD 3: Appearance -->
+                    <div class="settings-card">
+                        <div class="card-header">
+                            <i class="fas fa-paint-brush"></i>
+                            <h3>Apparence</h3>
+                            <span class="badge-opt">design</span>
+                        </div>
+                        <form id="settingsFormAppearance">
+                            <div class="form-group">
+                                <label>Logo du site</label>
+                                <div style="display:flex;align-items:center;gap:.8rem;padding:.4rem 0;">
+                                    <div style="width:60px;height:60px;border-radius:var(--radius-sm);background:var(--bg);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;overflow:hidden;">
+                                        <img src="image/logo.jpeg" alt="Logo" style="max-width:100%;max-height:100%;object-fit:contain;" />
+                                    </div>
+                                    <div>
+                                        <button type="button" class="btn btn-outline btn-sm"><i class="fas fa-upload"></i> Changer</button>
+                                        <div class="helper" style="margin-top:.1rem;">PNG, JPG, SVG (max 2MB)</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Couleur principale</label>
+                                <div style="display:flex;align-items:center;gap:.6rem;padding:.2rem 0;">
+                                    <div style="width:32px;height:32px;border-radius:6px;background:#0D3082;border:2px solid var(--border);"></div>
+                                    <span style="font-size:.82rem;color:var(--text-secondary);">#0D3082</span>
+                                    <span style="font-size:.7rem;color:var(--text-secondary);margin-left:auto;">(CACS Blue)</span>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Couleur d'accent</label>
+                                <div style="display:flex;align-items:center;gap:.6rem;padding:.2rem 0;">
+                                    <div style="width:32px;height:32px;border-radius:6px;background:#F2B705;border:2px solid var(--border);"></div>
+                                    <span style="font-size:.82rem;color:var(--text-secondary);">#F2B705</span>
+                                    <span style="font-size:.7rem;color:var(--text-secondary);margin-left:auto;">(Gold)</span>
+                                </div>
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-save"></i> Enregistrer</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- CARD 4: Advanced -->
+                    <div class="settings-card">
+                        <div class="card-header">
+                            <i class="fas fa-code"></i>
+                            <h3>Avancé</h3>
+                            <span class="badge-opt">expert</span>
+                        </div>
+                        <form id="settingsFormAdvanced">
+                            <div class="form-group">
+                                <label>URL du site</label>
+                                <input type="text" value="https://cacs-africa.org" disabled style="background:#f1f5f9;cursor:not-allowed;" />
+                                <div class="helper">L'URL de production de votre site.</div>
+                            </div>
+                            <div class="form-group">
+                                <label>Analytics ID</label>
+                                <input type="text" placeholder="UA-XXXXX-X ou G-XXXXXXX" />
+                                <div class="helper">Google Analytics ou autre service.</div>
+                            </div>
+                            <div class="form-group">
+                                <label>Fuseau horaire</label>
+                                <select>
+                                    <option>UTC+0 (GMT)</option>
+                                    <option selected>UTC+1 (Afrique de l'Ouest)</option>
+                                    <option>UTC+2 (Afrique Centrale)</option>
+                                    <option>UTC+3 (Afrique de l'Est)</option>
+                                </select>
+                            </div>
+                            <div class="form-group" style="border-top:1px solid var(--border);padding-top:.8rem;margin-top:.4rem;">
+                                <div class="toggle-wrap" style="justify-content:space-between;padding:.2rem 0;">
+                                    <span style="font-size:.78rem;color:var(--text);">Mode maintenance</span>
+                                    <div style="display:flex;align-items:center;gap:.6rem;">
+                                        <input type="checkbox" id="maintenanceMode" />
+                                        <span class="toggle-label" style="font-size:.7rem;color:var(--text-secondary);">Activer</span>
+                                    </div>
+                                </div>
+                                <div class="helper">Le site sera inaccessible aux visiteurs.</div>
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-save"></i> Enregistrer</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                <div id="settingsSuccess" style="display:none;margin-top:1rem;padding:.6rem;background:var(--green);color:#fff;border-radius:var(--radius-sm);text-align:center;font-size:.85rem;">✅ Paramètres enregistrés.</div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- ===== MODALS (Reply & AI) ===== -->
+    <!-- ============================================================ -->
+
+    <!-- REPLY MODAL -->
+    <div class="modal-overlay reply-modal" id="replyModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3><i class="fas fa-reply-all"></i> Détails du message</h3>
+                <button class="close-btn" id="replyModalClose">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="original">
+                    <div class="label"><i class="fas fa-envelope"></i> Message original</div>
+                    <div class="content" id="replyOriginalContent"></div>
+                </div>
+                <div class="reply">
+                    <div class="label"><i class="fas fa-comment-dots"></i> Réponse</div>
+                    <div class="content" id="replyContentText"></div>
+                </div>
+                <div class="meta" id="replyMetaInfo">
+                    <span><i class="fas fa-tag"></i> Type: <strong id="replyTypeLabel">—</strong></span>
+                    <span><i class="fas fa-calendar"></i> Le: <strong id="replyDateLabel">—</strong></span>
+                    <span><i class="fas fa-check-circle"></i> Statut: <strong id="replyStatusLabel">—</strong></span>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="replyModalCopy"><i class="fas fa-copy"></i> Copier</button>
+                <button class="btn btn-primary" id="replyModalCloseBtn"><i class="fas fa-times"></i> Fermer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI REPLY MODAL -->
+    <div class="modal-overlay" id="aiReplyModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3><i class="fas fa-robot"></i> Réponse IA</h3>
+                <button class="close-btn" id="aiModalClose">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="loading-state" id="aiLoading">
+                    <div class="spinner"></div>
+                    <p>L'IA génère une réponse...</p>
+                </div>
+                <div class="response-area" id="aiResponseArea">
+                    <div class="context" id="aiContextInfo"><i class="fas fa-file-alt"></i> Réponse générée</div>
+                    <label for="aiReplyBody">Corps du message (modifiable)</label>
+                    <textarea id="aiReplyBody" rows="8"></textarea>
+                    <div style="margin-top:.3rem;font-size:.65rem;color:var(--text-secondary);"><i class="fas fa-info-circle"></i> Modifiable avant envoi.</div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="aiModalRegenerate"><i class="fas fa-sync"></i> Régénérer</button>
+                <button class="btn btn-primary" id="aiModalSendOutlook"><i class="fas fa-envelope"></i> Préparer dans Outlook</button>
+                <button class="btn btn-outline" id="aiModalCopy"><i class="fas fa-copy"></i> Copier</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- ===== SCRIPTS ===== -->
+    <!-- ============================================================ -->
+    <script>
+        (function() {
+            'use strict';
+
+            const API_BASE = 'http://localhost:5000/api';
+
+            function getToken() { return localStorage.getItem('cacs_admin_token'); }
+
+            function setToken(token) { localStorage.setItem('cacs_admin_token', token); }
+
+            function removeToken() { localStorage.removeItem('cacs_admin_token'); }
+
+            function getHeaders() {
+                const token = getToken();
+                return {
+                    'Content-Type': 'application/json',
+                    ...(token ? { 'Authorization': 'Bearer ' + token } : {})
+                };
+            }
+
+            function showToast(msg, type) {
+                var t = document.getElementById('toast');
+                if (!t) return;
+                t.textContent = msg;
+                t.className = 'toast ' + (type || 'info') + ' show';
+                clearTimeout(t._hide);
+                t._hide = setTimeout(function() { t.classList.remove('show'); }, 3500);
+            }
+
+            function fallbackCopy(text) {
+                var ta = document.createElement('textarea');
+                ta.value = text;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                showToast('📋 Copié !', 'success');
+            }
+
+            function truncateWords(text, wordLimit) {
+                wordLimit = wordLimit || 8;
+                if (!text) return '';
+                var words = text.split(/\s+/);
+                if (words.length <= wordLimit) return text;
+                return words.slice(0, wordLimit).join(' ') + '...';
+            }
+
+            // ---- AUTH CHECK ----
+            if (!getToken()) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            // ---- CONFIRMATION MODAL ----
+            var confirmModal = document.getElementById('confirmModal');
+            var confirmTitle = document.getElementById('confirmTitle');
+            var confirmMessage = document.getElementById('confirmMessage');
+            var confirmIcon = document.getElementById('confirmIcon');
+            var confirmOk = document.getElementById('confirmOk');
+            var confirmCancel = document.getElementById('confirmCancel');
+            var confirmClose = document.getElementById('confirmClose');
+            var confirmResolve = null;
+
+            function openConfirm(title, message, iconClass, danger) {
+                return new Promise(function(resolve) {
+                    confirmTitle.innerHTML = title || '<i class="fas fa-exclamation-triangle"></i> Confirmation';
+                    confirmMessage.textContent = message || 'Êtes-vous sûr ?';
+                    confirmIcon.className = 'icon' + (danger ? ' danger' : '');
+                    confirmIcon.innerHTML = iconClass ? '<i class="' + iconClass + '"></i>' :
+                        '<i class="fas fa-question-circle"></i>';
+                    confirmModal.classList.add('open');
+                    confirmResolve = resolve;
+                });
+            }
+
+            function closeConfirm() {
+                confirmModal.classList.remove('open');
+                if (confirmResolve) {
+                    confirmResolve(false);
+                    confirmResolve = null;
+                }
+            }
+
+            confirmOk.addEventListener('click', function() {
+                confirmModal.classList.remove('open');
+                if (confirmResolve) {
+                    confirmResolve(true);
+                    confirmResolve = null;
+                }
+            });
+            confirmCancel.addEventListener('click', closeConfirm);
+            confirmClose.addEventListener('click', closeConfirm);
+            confirmModal.addEventListener('click', function(e) {
+                if (e.target === this) closeConfirm();
+            });
+
+            // ---- API CALLS ----
+            async function fetchContacts(filters) {
+                var params = new URLSearchParams();
+                if (filters && filters.status) params.append('status', filters.status);
+                if (filters && filters.search) params.append('search', filters.search);
+                var url = API_BASE + '/contacts?' + params.toString();
+                var resp = await fetch(url, { headers: getHeaders() });
+                if (!resp.ok) throw new Error('Erreur chargement contacts');
+                return resp.json();
+            }
+
+            async function updateContact(id, data) {
+                var resp = await fetch(API_BASE + '/contacts/' + id, {
+                    method: 'PUT',
+                    headers: getHeaders(),
+                    body: JSON.stringify(data)
+                });
+                if (!resp.ok) throw new Error('Erreur mise à jour');
+                return resp.json();
+            }
+
+            async function deleteContact(id) {
+                var resp = await fetch(API_BASE + '/contacts/' + id, {
+                    method: 'DELETE',
+                    headers: getHeaders()
+                });
+                if (!resp.ok) throw new Error('Erreur suppression');
+                return resp.json();
+            }
+
+            async function generateAIReply(id) {
+                var resp = await fetch(API_BASE + '/contacts/' + id + '/generate-ai', {
+                    method: 'POST',
+                    headers: getHeaders()
+                });
+                if (!resp.ok) throw new Error('Erreur génération IA');
+                return resp.json();
+            }
+
+            async function fetchSettings() {
+                var resp = await fetch(API_BASE + '/settings', { headers: getHeaders() });
+                if (!resp.ok) throw new Error('Erreur chargement settings');
+                return resp.json();
+            }
+
+            async function updateSettings(data) {
+                var resp = await fetch(API_BASE + '/settings', {
+                    method: 'PUT',
+                    headers: getHeaders(),
+                    body: JSON.stringify(data)
+                });
+                if (!resp.ok) throw new Error('Erreur mise à jour settings');
+                return resp.json();
+            }
+
+            function getReplyBadge(reply) {
+                if (!reply || reply.status === 'none' || !reply.content) {
+                    return '<span class="reply-badge none">⏳</span>';
+                }
+                var map = {
+                    'ai-generated': { label: '🤖 IA', cls: 'ai-generated' },
+                    'outlook-sent': { label: '📤 Envoyé', cls: 'outlook-sent' },
+                    'manual': { label: '✏️ Manuel', cls: 'manual' },
+                    'auto': { label: '⚡ Auto', cls: 'auto' },
+                    'prepared': { label: '📝 Prép.', cls: 'prepared' },
+                    'sent': { label: '✅ Envoyé', cls: 'sent' },
+                    'failed': { label: '❌ Échec', cls: 'rejected' }
+                };
+                var info = map[reply.status] || map['outlook-sent'];
+                return '<span class="reply-badge ' + info.cls + '">' + info.label + '</span>';
+            }
+
+            // ---- RENDER FUNCTIONS ----
+            function renderMessages(messages) {
+                var tbody = document.getElementById('msgTableBody');
+                var empty = document.getElementById('msgEmpty');
+                var search = document.getElementById('msgSearch')?.value.toLowerCase() || '';
+                var filter = document.getElementById('msgFilter')?.value || 'all';
+                var filtered = messages.filter(function(m) {
+                    var matchSearch = (m.name || '').toLowerCase().includes(search) ||
+                        (m.email || '').toLowerCase().includes(search) ||
+                        (m.subject || '').toLowerCase().includes(search) ||
+                        (m.message || '').toLowerCase().includes(search);
+                    var matchFilter = filter === 'all' || m.status === filter;
+                    return matchSearch && matchFilter;
+                });
+                if (filtered.length === 0) {
+                    tbody.innerHTML = '';
+                    if (empty) empty.style.display = 'block';
+                    return;
+                }
+                if (empty) empty.style.display = 'none';
+                var html = '';
+                for (var i = 0; i < filtered.length; i++) {
+                    var m = filtered[i];
+                    var reply = m.reply || { status: 'none', content: '', type: '', sentAt: '' };
+                    var replyBadge = getReplyBadge(reply);
+                    var viewReplyBtn = (reply.status !== 'none' && reply.content) ?
+                        '<button class="btn-view-reply" data-id="' + m._id + '" data-type="message"><i class="fas fa-eye"></i></button>' :
+                        '';
+
+                    var truncatedMsg = truncateWords(m.message, 8);
+
+                    var statusBadge = '';
+                    if (m.status === 'pending') statusBadge =
+                        '<span class="badge badge-pending"><i class="fas fa-clock"></i> En attente</span>';
+                    else if (m.status === 'approved') statusBadge =
+                        '<span class="badge badge-approved"><i class="fas fa-check"></i> Approuvé</span>';
+                    else if (m.status === 'replied') statusBadge =
+                        '<span class="badge badge-replied"><i class="fas fa-reply"></i> Répondu</span>';
+                    else if (m.status === 'rejected') statusBadge =
+                        '<span class="badge badge-rejected"><i class="fas fa-times"></i> Rejeté</span>';
+                    else statusBadge =
+                    '<span class="badge badge-pending"><i class="fas fa-clock"></i> En attente</span>';
+
+                    if (reply.status !== 'none' && m.status === 'pending') {
+                        statusBadge =
+                            '<span class="badge badge-replied"><i class="fas fa-reply"></i> Répondu</span>';
+                        updateContact(m._id, { status: 'replied' }).catch(function() {});
+                    }
+
+                    var bodyText = 'Bonjour ' + (m.name || '') +
+                        ',\n\nNous avons bien reçu votre message concernant "' + (m.subject || '') +
+                        '".\n\nNotre équipe reviendra vers vous.\n\nCordialement,\nCACS Africa';
+
+                    var aiReplyHtml =
+                        '<button class="btn-ai-reply" data-email="' + m.email +
+                        '" data-name="' + (m.name || '') + '" data-message="' + (m.message || '') +
+                        '" data-subject="' + (m.subject || '') + '" data-type="message" data-id="' + m._id +
+                        '"><i class="fas fa-robot"></i></button>';
+
+                    html += '<tr><td><strong>' + (m.name || '—') + '</strong></td><td>' + (m.email || '—') +
+                        '</td><td>' + (m.subject || '—') + '</td><td style="max-width:200px;word-break:break-word;font-size:.75rem;" title="' +
+                        (m.message || '') + '">' + truncatedMsg +
+                        '</td><td style="font-size:.65rem;color:var(--text-secondary);">' + new Date(m.createdAt)
+                        .toLocaleDateString() +
+                        '</td><td>' + replyBadge + ' ' + viewReplyBtn +
+                        '</td><td>' + statusBadge +
+                        '</td><td class="actions">' +
+                        '<button class="btn-reply-mail" data-email="' + m.email +
+                        '" data-subject="Re: ' + (m.subject || '') + '" data-body="' + encodeURIComponent(bodyText) +
+                        '" data-id="' + m._id + '"><i class="fas fa-envelope"></i></button>' + aiReplyHtml +
+                        '<button class="btn-delete-msg" data-id="' + m._id + '"><i class="fas fa-trash-alt"></i></button></td></tr>';
+                }
+                tbody.innerHTML = html;
+                attachAdminEvents(tbody);
+            }
+
+            function renderMemberships(memberships) {
+                var tbody = document.getElementById('membershipTableBody');
+                var empty = document.getElementById('membershipEmpty');
+                var search = document.getElementById('membershipSearch')?.value.toLowerCase() || '';
+                var filter = document.getElementById('membershipFilter')?.value || 'all';
+                var filtered = memberships.filter(function(m) {
+                    var matchSearch = (m.name || '').toLowerCase().includes(search) ||
+                        (m.email || '').toLowerCase().includes(search) ||
+                        (m.company || '').toLowerCase().includes(search) ||
+                        (m.country || '').toLowerCase().includes(search);
+                    var matchFilter = filter === 'all' || m.status === filter;
+                    return matchSearch && matchFilter;
+                });
+                if (filtered.length === 0) {
+                    tbody.innerHTML = '';
+                    if (empty) empty.style.display = 'block';
+                    return;
+                }
+                if (empty) empty.style.display = 'none';
+                var html = '';
+                for (var i = 0; i < filtered.length; i++) {
+                    var m = filtered[i];
+                    var reply = m.reply || { status: 'none', content: '', type: '', sentAt: '' };
+                    var replyBadge = getReplyBadge(reply);
+                    var viewReplyBtn = (reply.status !== 'none' && reply.content) ?
+                        '<button class="btn-view-reply" data-id="' + m._id + '" data-type="membership"><i class="fas fa-eye"></i></button>' :
+                        '';
+
+                    var statusBadge = '';
+                    if (m.status === 'pending') statusBadge =
+                        '<span class="badge badge-pending"><i class="fas fa-clock"></i> En attente</span>';
+                    else if (m.status === 'approved') statusBadge =
+                        '<span class="badge badge-approved"><i class="fas fa-check"></i> Approuvé</span>';
+                    else if (m.status === 'replied') statusBadge =
+                        '<span class="badge badge-replied"><i class="fas fa-reply"></i> Répondu</span>';
+                    else if (m.status === 'rejected') statusBadge =
+                        '<span class="badge badge-rejected"><i class="fas fa-times"></i> Rejeté</span>';
+                    else statusBadge =
+                    '<span class="badge badge-pending"><i class="fas fa-clock"></i> En attente</span>';
+
+                    if (reply.status !== 'none' && m.status === 'pending') {
+                        statusBadge =
+                            '<span class="badge badge-replied"><i class="fas fa-reply"></i> Répondu</span>';
+                        updateContact(m._id, { status: 'replied' }).catch(function() {});
+                    }
+
+                    var bodyText = 'Bonjour ' + (m.name || '') +
+                        ',\n\nNous avons bien reçu votre demande d\'adhésion.\n\nNotre équipe reviendra vers vous.\n\nCordialement,\nCACS Africa';
+
+                    var aiReplyHtml =
+                        '<button class="btn-ai-reply" data-email="' + m.email +
+                        '" data-name="' + (m.name || '') + '" data-message="' + (m.message || 'Demande d\'adhésion') +
+                        '" data-subject="Demande d\'adhésion" data-type="membership" data-id="' + m._id +
+                        '"><i class="fas fa-robot"></i></button>';
+
+                    html += '<tr><td><strong>' + (m.name || '—') + '</strong></td><td>' + (m.email || '—') +
+                        '</td><td>' + (m.company || '—') + '</td><td>' + (m.country || '—') +
+                        '</td><td style="font-size:.65rem;color:var(--text-secondary);">' + new Date(m.createdAt)
+                        .toLocaleDateString() +
+                        '</td><td>' + replyBadge + ' ' + viewReplyBtn +
+                        '</td><td>' + statusBadge +
+                        '</td><td class="actions">' +
+                        '<button class="btn-reply-mail" data-email="' + m.email +
+                        '" data-subject="Re: Demande d\'adhésion" data-body="' + encodeURIComponent(bodyText) +
+                        '" data-id="' + m._id + '"><i class="fas fa-envelope"></i></button>' + aiReplyHtml +
+                        '<button class="btn-delete-msg" data-id="' + m._id + '"><i class="fas fa-trash-alt"></i></button>' +
+                        (m.status === 'pending' ? '<button class="btn-approve" data-id="' + m._id +
+                            '"><i class="fas fa-check"></i></button><button class="btn-reject" data-id="' + m._id +
+                            '"><i class="fas fa-times"></i></button>' :
+                            '') +
+                        '</td></tr>';
+                }
+                tbody.innerHTML = html;
+                attachAdminEvents(tbody);
+            }
+
+            function renderRecentActivity(contacts) {
+                var tbody = document.getElementById('recentActivityBody');
+                if (!tbody) return;
+                var activities = [];
+                for (var i = 0; i < contacts.length; i++) {
+                    var c = contacts[i];
+                    var type = c.type === 'membership' ? 'Adhésion' : 'Message';
+                    var detail = c.name + (c.subject ? ' — ' + c.subject : '');
+                    var statusText = c.status === 'pending' ? 'En attente' : c.status === 'approved' ? 'Approuvé' :
+                        c.status === 'replied' ? 'Répondu' : 'Rejeté';
+                    activities.push({
+                        type: type,
+                        detail: detail,
+                        status: statusText,
+                        date: new Date(c.createdAt),
+                        sort: new Date(c.createdAt).getTime()
+                    });
+                    if (c.reply && c.reply.status !== 'none') {
+                        activities.push({
+                            type: 'Réponse',
+                            detail: 'Réponse à ' + c.name,
+                            status: '✅ Répondu',
+                            date: new Date(c.reply.sentAt || c.createdAt),
+                            sort: new Date(c.reply.sentAt || c.createdAt).getTime()
+                        });
+                    }
+                }
+                activities.sort(function(a, b) { return b.sort - a.sort; });
+                var recent = activities.slice(0, 5);
+                var html = '';
+                for (var i = 0; i < recent.length; i++) {
+                    var a = recent[i];
+                    var statusClass = a.status.includes('Répondu') ? 'badge-approved' : a.status.includes('Reçu') ?
+                        'badge-pending' : 'badge-pending';
+                    html += '<tr><td>' + a.type + '</td><td>' + a.detail + '</td><td><span class="badge ' +
+                        statusClass + '">' + a.status + '</span></td><td style="font-size:.65rem;color:var(--text-secondary);">' +
+                        a.date.toLocaleDateString() + ' ' + a.date.toLocaleTimeString([], { hour: '2-digit',
+                            minute: '2-digit' }) + '</td></tr>';
+                }
+                tbody.innerHTML = html;
+            }
+
+            // ---- ATTACH ADMIN EVENTS ----
+            function attachAdminEvents(container) {
+                container.querySelectorAll('.btn-ai-reply').forEach(function(btn) {
+                    btn.addEventListener('click', function() {
+                        var target = {
+                            email: this.dataset.email || '',
+                            name: this.dataset.name || '',
+                            message: this.dataset.message || '',
+                            subject: this.dataset.subject || '',
+                            type: this.dataset.type || 'general',
+                            id: this.dataset.id || ''
+                        };
+                        openAiReplyModal(target);
+                    });
+                });
+
+                container.querySelectorAll('.btn-view-reply').forEach(function(btn) {
+                    btn.addEventListener('click', async function() {
+                        var id = this.dataset.id;
+                        var type = this.dataset.type;
+                        try {
+                            var contacts = await fetchContacts({});
+                            var item = contacts.find(function(c) { return c._id === id; });
+                            if (!item || !item.reply || !item.reply.content) {
+                                showToast('Aucune réponse trouvée.', 'info');
+                                return;
+                            }
+                            openReplyModal(item, type);
+                        } catch (err) {
+                            showToast('Erreur: ' + err.message, 'error');
+                        }
+                    });
+                });
+
+                container.querySelectorAll('.btn-reply-mail').forEach(function(btn) {
+                    btn.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        var email = this.dataset.email;
+                        var subject = this.dataset.subject || '';
+                        var body = decodeURIComponent(this.dataset.body || '');
+                        var id = this.dataset.id;
+                        var mailto = 'mailto:' + email + '?subject=' + encodeURIComponent(subject) +
+                            '&body=' + encodeURIComponent(body);
+                        window.location.href = mailto;
+                        if (id) {
+                            updateContact(id, {
+                                status: 'replied',
+                                reply: { status: 'prepared', content: body, type: 'manual',
+                                    sentAt: new Date().toISOString() }
+                            }).then(function() { refreshAll(); }).catch(function() {});
+                        }
+                    });
+                });
+
+                container.querySelectorAll('.btn-delete-msg').forEach(function(btn) {
+                    btn.addEventListener('click', async function() {
+                        var id = this.dataset.id;
+                        var confirmed = await openConfirm(
+                            '<i class="fas fa-trash-alt"></i> Supprimer',
+                            'Voulez-vous vraiment supprimer ce message définitivement ?',
+                            'fas fa-exclamation-triangle',
+                            true
+                        );
+                        if (!confirmed) return;
+                        try {
+                            await deleteContact(id);
+                            refreshAll();
+                            showToast('🗑 Supprimé', 'info');
+                        } catch (err) {
+                            showToast('❌ Erreur: ' + err.message, 'error');
+                        }
+                    });
+                });
+
+                container.querySelectorAll('.btn-approve').forEach(function(btn) {
+                    btn.addEventListener('click', async function() {
+                        var id = this.dataset.id;
+                        try {
+                            await updateContact(id, { status: 'approved' });
+                            refreshAll();
+                            showToast('✅ Approuvé', 'success');
+                        } catch (err) {
+                            showToast('❌ Erreur: ' + err.message, 'error');
+                        }
+                    });
+                });
+
+                container.querySelectorAll('.btn-reject').forEach(function(btn) {
+                    btn.addEventListener('click', async function() {
+                        var id = this.dataset.id;
+                        try {
+                            await updateContact(id, { status: 'rejected' });
+                            refreshAll();
+                            showToast('❌ Rejeté', 'error');
+                        } catch (err) {
+                            showToast('❌ Erreur: ' + err.message, 'error');
+                        }
+                    });
+                });
+            }
+
+            // ---- REPLY MODAL ----
+            var replyModal = document.getElementById('replyModal');
+            var replyModalClose = document.getElementById('replyModalClose');
+            var replyModalCloseBtn = document.getElementById('replyModalCloseBtn');
+            var replyOriginalContent = document.getElementById('replyOriginalContent');
+            var replyContentText = document.getElementById('replyContentText');
+            var replyTypeLabel = document.getElementById('replyTypeLabel');
+            var replyDateLabel = document.getElementById('replyDateLabel');
+            var replyStatusLabel = document.getElementById('replyStatusLabel');
+            var replyModalCopy = document.getElementById('replyModalCopy');
+
+            function openReplyModal(item, type) {
+                var reply = item.reply || {};
+                var typeMap = { 'ai-generated': 'IA générée', 'outlook-sent': 'Outlook', 'manual': 'Manuelle',
+                    'auto': 'Auto-réponse', 'prepared': 'Préparée', 'sent': 'Envoyée', 'failed': 'Échec',
+                    'none': 'Aucune' };
+                var statusMap = { 'ai-generated': 'Générée par IA', 'outlook-sent': 'Envoyée (Outlook)',
+                    'manual': 'Manuelle', 'auto': 'Auto-réponse IA', 'prepared': 'Préparée dans Outlook',
+                    'sent': 'Envoyée automatiquement', 'failed': 'Échec envoi', 'none': 'En attente' };
+
+                var original = '';
+                if (type === 'membership') {
+                    original = 'Demande d\'adhésion\n\nNom: ' + (item.name || '') + '\nEmail: ' + (item.email || '') +
+                        '\nEntreprise: ' + (item.company || '') + '\nPays: ' + (item.country || '') +
+                        '\nMessage: ' + (item.message || '');
+                } else {
+                    original = 'Nom: ' + (item.name || '') + '\nEmail: ' + (item.email || '') + '\nSujet: ' + (item
+                        .subject || '') + '\n\n' + (item.message || '');
+                }
+
+                replyOriginalContent.textContent = original;
+                replyContentText.textContent = reply.content || 'Aucune réponse.';
+                replyTypeLabel.textContent = typeMap[reply.status] || '—';
+                replyDateLabel.textContent = reply.sentAt ? new Date(reply.sentAt).toLocaleString() : '—';
+                replyStatusLabel.textContent = statusMap[reply.status] || '—';
+                replyModal.classList.add('open');
+            }
+
+            function closeReplyModal() { replyModal.classList.remove('open'); }
+            if (replyModalClose) replyModalClose.addEventListener('click', closeReplyModal);
+            if (replyModalCloseBtn) replyModalCloseBtn.addEventListener('click', closeReplyModal);
+            replyModal?.addEventListener('click', function(e) { if (e.target === this) closeReplyModal(); });
+            if (replyModalCopy) {
+                replyModalCopy.addEventListener('click', function() {
+                    var text = replyContentText.textContent;
+                    if (!text || text === 'Aucune réponse.') { showToast('Aucun contenu.', 'info'); return; }
+                    if (navigator.clipboard) {
+                        navigator.clipboard.writeText(text).then(function() {
+                            showToast('📋 Copié !', 'success');
+                        }).catch(function() { fallbackCopy(text); });
+                    } else { fallbackCopy(text); }
+                });
+            }
+
+            // ---- AI REPLY MODAL ----
+            var aiModal = document.getElementById('aiReplyModal');
+            var aiModalClose = document.getElementById('aiModalClose');
+            var aiLoading = document.getElementById('aiLoading');
+            var aiResponseArea = document.getElementById('aiResponseArea');
+            var aiReplyBody = document.getElementById('aiReplyBody');
+            var aiContextInfo = document.getElementById('aiContextInfo');
+            var aiModalSendOutlook = document.getElementById('aiModalSendOutlook');
+            var aiModalRegenerate = document.getElementById('aiModalRegenerate');
+            var aiModalCopyEl = document.getElementById('aiModalCopy');
+            var currentAiTarget = null;
+
+            function openAiReplyModal(target) {
+                currentAiTarget = target;
+                aiModal.classList.add('open');
+                aiLoading.style.display = 'block';
+                aiResponseArea.style.display = 'none';
+                aiReplyBody.value = '';
+                generateAiReply(target);
+            }
+
+            function closeAiReplyModal() {
+                aiModal.classList.remove('open');
+                currentAiTarget = null;
+            }
+            if (aiModalClose) aiModalClose.addEventListener('click', closeAiReplyModal);
+            aiModal?.addEventListener('click', function(e) { if (e.target === this) closeAiReplyModal(); });
+            document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeAiReplyModal(); });
+
+            async function generateAiReply(target) {
+                try {
+                    var resp = await generateAIReply(target.id);
+                    aiLoading.style.display = 'none';
+                    aiResponseArea.style.display = 'block';
+                    aiReplyBody.value = resp.reply || 'Aucune réponse générée.';
+                    aiContextInfo.textContent = 'Réponse pour ' + (target.name || target.email || 'le destinataire');
+                } catch (err) {
+                    aiLoading.style.display = 'none';
+                    aiResponseArea.style.display = 'block';
+                    aiReplyBody.value = '❌ Erreur : ' + err.message;
+                }
+            }
+
+            if (aiModalSendOutlook) {
+                aiModalSendOutlook.addEventListener('click', function() {
+                    var body = aiReplyBody.value.trim();
+                    if (!body) { showToast('❌ La réponse est vide.', 'error'); return; }
+                    if (!currentAiTarget || !currentAiTarget.email) {
+                        showToast('❌ Adresse email manquante.', 'error');
+                        return;
+                    }
+                    updateContact(currentAiTarget.id, {
+                        status: 'replied',
+                        reply: {
+                            status: 'prepared',
+                            content: body,
+                            type: 'manual',
+                            sentAt: new Date().toISOString()
+                        }
+                    }).then(function() {
+                        var subject = 'Re: ' + (currentAiTarget.subject || 'Votre message');
+                        var mailto = 'mailto:' + currentAiTarget.email + '?subject=' + encodeURIComponent(subject) +
+                            '&body=' + encodeURIComponent(body);
+                        window.location.href = mailto;
+                        showToast('📤 Réponse préparée dans Outlook — cliquez sur Envoyer', 'success');
+                        refreshAll();
+                        closeAiReplyModal();
+                    }).catch(function(err) {
+                        showToast('❌ Erreur: ' + err.message, 'error');
+                    });
+                });
+            }
+            if (aiModalRegenerate) {
+                aiModalRegenerate.addEventListener('click', function() {
+                    if (!currentAiTarget) return;
+                    aiLoading.style.display = 'block';
+                    aiResponseArea.style.display = 'none';
+                    generateAiReply(currentAiTarget);
+                });
+            }
+            if (aiModalCopyEl) {
+                aiModalCopyEl.addEventListener('click', function() {
+                    var text = aiReplyBody.value;
+                    if (!text) { showToast('Aucun texte.', 'info'); return; }
+                    if (navigator.clipboard) {
+                        navigator.clipboard.writeText(text).then(function() {
+                            showToast('📋 Copié !', 'success');
+                        }).catch(function() { fallbackCopy(text); });
+                    } else { fallbackCopy(text); }
+                });
+            }
+
+            // ---- CHARTS ----
+            var messagesChartInstance = null;
+            var membershipsChartInstance = null;
+            var statusChartInstance = null;
+
+            function initCharts() {
+                fetchContacts({}).then(function(contacts) {
+                    var msgs = contacts.filter(function(c) { return c.type === 'contact' || !c.type; });
+                    var members = contacts.filter(function(c) { return c.type === 'membership'; });
+
+                    var days = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
+                    var msgCounts = [0, 0, 0, 0, 0, 0, 0];
+                    var memCounts = [0, 0, 0, 0, 0, 0, 0];
+                    var now = new Date();
+
+                    msgs.forEach(function(m) {
+                        var d = new Date(m.createdAt);
+                        var diff = Math.floor((now - d) / (1000 * 60 * 60 * 24));
+                        if (diff >= 0 && diff < 7) {
+                            msgCounts[6 - diff]++;
+                        }
+                    });
+
+                    members.forEach(function(m) {
+                        var d = new Date(m.createdAt);
+                        var diff = Math.floor((now - d) / (1000 * 60 * 60 * 24));
+                        if (diff >= 0 && diff < 7) {
+                            memCounts[6 - diff]++;
+                        }
+                    });
+
+                    var ctx1 = document.getElementById('messagesChart')?.getContext('2d');
+                    if (ctx1) {
+                        if (messagesChartInstance) messagesChartInstance.destroy();
+                        messagesChartInstance = new Chart(ctx1, {
+                            type: 'bar',
+                            data: {
+                                labels: days,
+                                datasets: [{
+                                    label: 'Messages',
+                                    data: msgCounts,
+                                    backgroundColor: 'rgba(13,48,130,0.65)',
+                                    borderColor: 'rgba(13,48,130,1)',
+                                    borderWidth: 2,
+                                    borderRadius: 4
+                                }]
+                            },
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: false,
+                                plugins: { legend: { display: false } },
+                                scales: {
+                                    y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.04)' } },
+                                    x: { grid: { display: false } }
+                                }
+                            }
+                        });
+                    }
+
+                    var ctx2 = document.getElementById('membershipsChart')?.getContext('2d');
+                    if (ctx2) {
+                        if (membershipsChartInstance) membershipsChartInstance.destroy();
+                        membershipsChartInstance = new Chart(ctx2, {
+                            type: 'line',
+                            data: {
+                                labels: days,
+                                datasets: [{
+                                    label: 'Adhésions',
+                                    data: memCounts,
+                                    borderColor: '#F2B705',
+                                    backgroundColor: 'rgba(242,183,5,0.1)',
+                                    fill: true,
+                                    tension: 0.3,
+                                    pointBackgroundColor: '#F2B705',
+                                    borderWidth: 2
+                                }]
+                            },
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: false,
+                                plugins: { legend: { display: false } },
+                                scales: {
+                                    y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.04)' } },
+                                    x: { grid: { display: false } }
+                                }
+                            }
+                        });
+                    }
+
+                    var pending = msgs.filter(function(m) { return m.status === 'pending'; }).length;
+                    var approved = msgs.filter(function(m) { return m.status === 'approved' || m.status === 'replied'; })
+                        .length;
+                    var rejected = msgs.filter(function(m) { return m.status === 'rejected'; }).length;
+
+                    var ctx3 = document.getElementById('statusChart')?.getContext('2d');
+                    if (ctx3) {
+                        if (statusChartInstance) statusChartInstance.destroy();
+                        statusChartInstance = new Chart(ctx3, {
+                            type: 'doughnut',
+                            data: {
+                                labels: ['En attente', 'Approuvés', 'Rejetés'],
+                                datasets: [{
+                                    data: [pending, approved, rejected],
+                                    backgroundColor: ['#F2B705', '#009B4D', '#E31E24'],
+                                    borderWidth: 0
+                                }]
+                            },
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: false,
+                                plugins: {
+                                    legend: {
+                                        position: 'bottom',
+                                        labels: {
+                                            boxWidth: 12,
+                                            padding: 8,
+                                            font: { size: 10 }
+                                        }
+                                    }
+                                },
+                                cutout: '65%'
+                            }
+                        });
+                    }
+                }).catch(function(err) { console.error('Chart error:', err); });
+            }
+
+            // ---- REFRESH ALL ----
+            async function refreshAll() {
+                try {
+                    var contacts = await fetchContacts({});
+                    var messages = contacts.filter(function(c) { return c.type === 'contact' || !c.type; });
+                    var memberships = contacts.filter(function(c) { return c.type === 'membership'; });
+
+                    var totalMessages = messages.length;
+                    var pendingMessages = messages.filter(function(c) { return c.status === 'pending'; }).length;
+                    var approvedMessages = messages.filter(function(c) { return c.status === 'approved' || c.status ===
+                            'replied'; }).length;
+
+                    var totalMemberships = memberships.length;
+                    var pendingMemberships = memberships.filter(function(c) { return c.status === 'pending'; }).length;
+                    var approvedMemberships = memberships.filter(function(c) { return c.status === 'approved' || c
+                            .status === 'replied'; }).length;
+
+                    var replied = contacts.filter(function(c) { return c.reply && c.reply.status !== 'none'; }).length;
+
+                    document.getElementById('statTotalMessages').textContent = totalMessages;
+                    document.getElementById('statPendingMessages').textContent = pendingMessages;
+                    document.getElementById('statApprovedMessages').textContent = approvedMessages;
+                    document.getElementById('statTotalMemberships').textContent = totalMemberships;
+                    document.getElementById('statPendingMemberships').textContent = pendingMemberships;
+                    document.getElementById('statApprovedMemberships').textContent = approvedMemberships;
+                    document.getElementById('statRepliesCount').textContent = replied;
+
+                    document.getElementById('sidebarMessagesBadge').textContent = pendingMessages;
+                    document.getElementById('sidebarMembershipsBadge').textContent = pendingMemberships;
+
+                    // Update topbar badge
+                    var topbarBadge = document.getElementById('topbarBadge');
+                    var totalPending = pendingMessages + pendingMemberships;
+                    if (topbarBadge) {
+                        if (totalPending > 0) {
+                            topbarBadge.style.display = 'inline';
+                            topbarBadge.textContent = totalPending;
+                        } else {
+                            topbarBadge.style.display = 'none';
+                        }
+                    }
+
+                    // Update notification dropdown
+                    updateTopbarNotifications(contacts);
+
+                    renderMessages(messages);
+                    renderMemberships(memberships);
+                    renderRecentActivity(contacts);
+
+                } catch (err) {
+                    showToast('❌ Erreur chargement: ' + err.message, 'error');
+                }
+            }
+
+            // ---- TOPBAR NOTIFICATIONS ----
+            function updateTopbarNotifications(contacts) {
+                var list = document.getElementById('topbarNotifList');
+                if (!list) return;
+                var pending = contacts.filter(function(c) { return c.status === 'pending'; }).slice(0, 10);
+                if (pending.length === 0) {
+                    list.innerHTML =
+                        '<div class="empty-state"><i class="fas fa-check-circle"></i> Aucune notification en attente</div>';
+                    return;
+                }
+                var html = '';
+                for (var i = 0; i < pending.length; i++) {
+                    var c = pending[i];
+                    var type = c.type === 'membership' ? 'Adhésion' : 'Message';
+                    var typeClass = c.type === 'membership' ? 'membership' : 'message';
+                    html += '<div class="list-item">' +
+                        '<span class="badge-type ' + typeClass + '">' + type + '</span>' +
+                        '<span class="item-title">' + (c.name || 'Anonyme') + '</span>' +
+                        '<div class="item-desc">' + (c.subject || c.message || '').slice(0, 60) + ((
+                            c.subject || c.message || '').length > 60 ? '...' : '') + '</div>' +
+                        '<span class="time">' + new Date(c.createdAt).toLocaleString() + '</span>' +
+                        '</div>';
+                }
+                list.innerHTML = html;
+            }
+
+            // ---- TOPBAR NOTIFICATION TOGGLE (FIXED) ----
+            var bell = document.getElementById('topbarBell');
+            var notifDropdown = document.getElementById('topbarNotifDropdown');
+
+            if (bell) {
+                bell.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    notifDropdown.classList.toggle('open');
+                });
+            }
+
+            // Close dropdown when clicking outside
+            document.addEventListener('click', function(e) {
+                var wrap = document.getElementById('notifWrap');
+                if (wrap && !wrap.contains(e.target)) {
+                    notifDropdown.classList.remove('open');
+                }
+            });
+
+            // Mark all as read (visual only – can be extended)
+            document.getElementById('markAllNotif')?.addEventListener('click', function() {
+                var items = document.querySelectorAll('#topbarNotifList .list-item');
+                if (items.length === 0) return;
+                // In a real app, you'd call an API to mark all as read.
+                // For now, we just close the dropdown and clear the badge.
+                document.getElementById('topbarBadge').style.display = 'none';
+                document.getElementById('topbarNotifList').innerHTML =
+                    '<div class="empty-state"><i class="fas fa-check-circle"></i> Toutes les notifications sont lues</div>';
+                setTimeout(function() {
+                    notifDropdown.classList.remove('open');
+                }, 600);
+                showToast('✅ Toutes les notifications marquées comme lues', 'success');
+            });
+
+            // ---- SIDEBAR NAVIGATION ----
+            var sidebarLinks = document.querySelectorAll('.sidebar-nav a[data-section]');
+            var adminSections = {
+                dashboard: document.getElementById('section-dashboard'),
+                messages: document.getElementById('section-messages'),
+                memberships: document.getElementById('section-memberships'),
+                'ai-settings': document.getElementById('section-ai-settings'),
+                'site-settings': document.getElementById('section-site-settings'),
+            };
+
+            function showAdminSection(sectionId) {
+                for (var key in adminSections) {
+                    if (adminSections[key]) {
+                        adminSections[key].style.display = (key === sectionId) ? 'block' : 'none';
+                    }
+                }
+                sidebarLinks.forEach(function(link) {
+                    link.classList.toggle('active', link.dataset.section === sectionId);
+                });
+                document.getElementById('adminSidebar').classList.remove('open');
+                document.getElementById('sidebarOverlay').classList.remove('active');
+            }
+
+            sidebarLinks.forEach(function(link) {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    var section = this.dataset.section;
+                    if (section === 'public-site') { window.location.href = 'index.html'; return; }
+                    showAdminSection(section);
+                    if (section === 'dashboard') { setTimeout(initCharts, 200); }
+                });
+            });
+
+            // ---- SIDEBAR TOGGLE (mobile) ----
+            var sidebarOverlay = document.getElementById('sidebarOverlay');
+            var adminSidebar = document.getElementById('adminSidebar');
+            document.querySelector('.brand-side')?.addEventListener('click', function() {
+                if (window.innerWidth <= 1024) {
+                    adminSidebar.classList.toggle('open');
+                    sidebarOverlay.classList.toggle('active');
+                }
+            });
+            sidebarOverlay?.addEventListener('click', function() {
+                adminSidebar.classList.remove('open');
+                this.classList.remove('active');
+            });
+
+            // ---- LOGOUT (with confirm) ----
+            document.getElementById('adminLogout')?.addEventListener('click', async function() {
+                var confirmed = await openConfirm(
+                    '<i class="fas fa-sign-out-alt"></i> Déconnexion',
+                    'Voulez-vous vraiment vous déconnecter ?',
+                    'fas fa-sign-out-alt',
+                    false
+                );
+                if (confirmed) {
+                    removeToken();
+                    window.location.href = 'login.html';
+                }
+            });
+
+            // ---- AI SETTINGS ----
+            var autoReplyToggle = document.getElementById('autoReplyToggle');
+            var autoReplyStatus = document.getElementById('autoReplyStatus');
+            var membershipAutoReplyToggle = document.getElementById('membershipAutoReplyToggle');
+            var membershipAutoReplyStatus = document.getElementById('membershipAutoReplyStatus');
+
+            function updateAutoReplyStatus() {
+                if (autoReplyToggle && autoReplyStatus) {
+                    var on = autoReplyToggle.checked;
+                    autoReplyStatus.textContent = on ? 'Activé' : 'Désactivé';
+                    autoReplyStatus.className = 'status ' + (on ? 'on' : 'off');
+                }
+            }
+
+            function updateMembershipAutoReplyStatus() {
+                if (membershipAutoReplyToggle && membershipAutoReplyStatus) {
+                    var on = membershipAutoReplyToggle.checked;
+                    membershipAutoReplyStatus.textContent = on ? 'Activé' : 'Désactivé';
+                    membershipAutoReplyStatus.className = 'status ' + (on ? 'on' : 'off');
+                }
+            }
+
+            async function loadSettings() {
+                try {
+                    var settings = await fetchSettings();
+                    document.getElementById('aiProvider').value = settings.provider || 'gemini';
+                    document.getElementById('geminiApiKey').value = settings.apiKey || '';
+                    document.getElementById('autoReplyToggle').checked = settings.autoReply || false;
+                    document.getElementById('membershipAutoReplyToggle').checked = settings.membershipAutoReply || false;
+                    document.getElementById('chatbotEnabled').checked = settings.chatbotEnabled !== false;
+                    document.getElementById('gmailUser').value = settings.gmailUser || '';
+                    document.getElementById('gmailAppPassword').value = settings.gmailAppPassword || '';
+
+                    if (settings.pdfName && settings.pdfText) {
+                        document.getElementById('pdfPreview').style.display = 'block';
+                        document.getElementById('pdfName').textContent = settings.pdfName;
+                        document.getElementById('pdfSize').textContent = (settings.pdfSize / 1024).toFixed(1) + ' KB';
+                        document.getElementById('pdfDate').textContent = settings.pdfDate ? new Date(settings.pdfDate)
+                            .toLocaleDateString() : '';
+                    } else {
+                        document.getElementById('pdfPreview').style.display = 'none';
+                    }
+
+                    document.getElementById('siteName').value = settings.siteName || 'CACS Africa';
+                    document.getElementById('siteTagline').value = settings.siteTagline || 'Chambre Africaine du Commerce';
+                    document.getElementById('siteEmail').value = settings.siteEmail || 'contact@cacs-africa.org';
+                    document.getElementById('sitePhone').value = settings.sitePhone || '+212 6xx-xxxxxx';
+                    document.getElementById('siteAddress').value = settings.siteAddress || 'Abidjan, Côte d\'Ivoire';
+                    document.getElementById('socialLinkedin').value = settings.socialLinkedin ||
+                        'https://linkedin.com/company/cacs-africa';
+                    document.getElementById('socialTwitter').value = settings.socialTwitter ||
+                        'https://twitter.com/cacs_africa';
+                    document.getElementById('socialYoutube').value = settings.socialYoutube ||
+                        'https://youtube.com/c/cacs-africa';
+
+                    document.getElementById('agentName').value = settings.agentName || 'AgentIA';
+                    document.getElementById('agentDesc').value = settings.agentDesc ||
+                        'L\'assistant intelligent de votre site.';
+                    document.getElementById('agentWelcome').value = settings.agentWelcome ||
+                        '👋 Posez-moi une question, je vous répondrai.';
+
+                    updateAutoReplyStatus();
+                    updateMembershipAutoReplyStatus();
+                } catch (err) {
+                    showToast('Erreur chargement settings: ' + err.message, 'error');
+                }
+            }
+
+            // ---- SETTINGS FORMS (multiple) ----
+            document.getElementById('settingsFormBrand')?.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                var data = {
+                    siteName: document.getElementById('siteName').value.trim(),
+                    siteTagline: document.getElementById('siteTagline').value.trim(),
+                    agentName: document.getElementById('agentName').value.trim(),
+                    agentDesc: document.getElementById('agentDesc').value.trim(),
+                    agentWelcome: document.getElementById('agentWelcome').value.trim(),
+                };
+                try {
+                    await updateSettings(data);
+                    document.getElementById('settingsSuccess').style.display = 'block';
+                    setTimeout(function() { document.getElementById('settingsSuccess').style.display = 'none'; },
+                    3000);
+                    showToast('✅ Paramètres enregistrés', 'success');
+                } catch (err) {
+                    showToast('❌ Erreur: ' + err.message, 'error');
+                }
+            });
+
+            document.getElementById('settingsFormContact')?.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                var data = {
+                    siteEmail: document.getElementById('siteEmail').value.trim(),
+                    sitePhone: document.getElementById('sitePhone').value.trim(),
+                    siteAddress: document.getElementById('siteAddress').value.trim(),
+                    socialLinkedin: document.getElementById('socialLinkedin').value.trim(),
+                    socialTwitter: document.getElementById('socialTwitter').value.trim(),
+                    socialYoutube: document.getElementById('socialYoutube').value.trim(),
+                };
+                try {
+                    await updateSettings(data);
+                    document.getElementById('settingsSuccess').style.display = 'block';
+                    setTimeout(function() { document.getElementById('settingsSuccess').style.display = 'none'; },
+                    3000);
+                    showToast('✅ Coordonnées enregistrées', 'success');
+                } catch (err) {
+                    showToast('❌ Erreur: ' + err.message, 'error');
+                }
+            });
+
+            document.getElementById('settingsFormAppearance')?.addEventListener('submit', function(e) {
+                e.preventDefault();
+                showToast('✅ Apparence mise à jour', 'success');
+            });
+
+            document.getElementById('settingsFormAdvanced')?.addEventListener('submit', function(e) {
+                e.preventDefault();
+                showToast('✅ Paramètres avancés enregistrés', 'success');
+            });
+
+            // ---- AI SETTINGS FORM ----
+            document.getElementById('aiSettingsForm')?.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                var data = {
+                    provider: document.getElementById('aiProvider').value,
+                    apiKey: document.getElementById('geminiApiKey').value.trim(),
+                    autoReply: document.getElementById('autoReplyToggle').checked,
+                    membershipAutoReply: document.getElementById('membershipAutoReplyToggle').checked,
+                    chatbotEnabled: document.getElementById('chatbotEnabled').checked,
+                    gmailUser: document.getElementById('gmailUser').value.trim(),
+                    gmailAppPassword: document.getElementById('gmailAppPassword').value.trim(),
+                };
+                try {
+                    await updateSettings(data);
+                    document.getElementById('aiSettingsSuccess').style.display = 'block';
+                    setTimeout(function() { document.getElementById('aiSettingsSuccess').style.display = 'none'; },
+                    3000);
+                    showToast('✅ Paramètres IA enregistrés', 'success');
+                    updateAutoReplyStatus();
+                    updateMembershipAutoReplyStatus();
+                } catch (err) {
+                    showToast('❌ Erreur: ' + err.message, 'error');
+                }
+            });
+
+            // ---- PDF UPLOAD ----
+            document.getElementById('pdfFileInput')?.addEventListener('change', async function(e) {
+                var file = e.target.files[0];
+                if (!file) return;
+                var isPDF = file.type === 'application/pdf';
+                var isJSON = file.type === 'application/json' || file.name.endsWith('.json');
+                if (!isPDF && !isJSON) {
+                    showToast('❌ Sélectionnez un PDF ou JSON.', 'error');
+                    return;
+                }
+                try {
+                    var text = '';
+                    if (isPDF) {
+                        var arrayBuffer = await file.arrayBuffer();
+                        var pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+                        var fullText = '';
+                        for (var i = 1; i <= pdf.numPages; i++) {
+                            var page = await pdf.getPage(i);
+                            var content = await page.getTextContent();
+                            for (var j = 0; j < content.items.length; j++) {
+                                fullText += content.items[j].str + ' ';
+                            }
+                        }
+                        text = fullText.trim();
+                    } else {
+                        var jsonText = await file.text();
+                        var json = JSON.parse(jsonText);
+                        text = JSON.stringify(json, null, 2);
+                    }
+                    await updateSettings({
+                        pdfText: text,
+                        pdfName: file.name,
+                        pdfSize: file.size,
+                        pdfDate: new Date().toISOString(),
+                    });
+                    document.getElementById('pdfPreview').style.display = 'block';
+                    document.getElementById('pdfName').textContent = file.name;
+                    document.getElementById('pdfSize').textContent = (file.size / 1024).toFixed(1) + ' KB';
+                    document.getElementById('pdfDate').textContent = new Date().toLocaleDateString();
+                    showToast('✅ Fichier chargé !', 'success');
+                } catch (err) {
+                    showToast('❌ Erreur: ' + err.message, 'error');
+                }
+                this.value = '';
+            });
+
+            document.getElementById('pdfReplaceBtn')?.addEventListener('click', function() {
+                document.getElementById('pdfFileInput').click();
+            });
+            document.getElementById('pdfDeleteBtn')?.addEventListener('click', async function() {
+                var confirmed = await openConfirm(
+                    '<i class="fas fa-trash-alt"></i> Supprimer le fichier',
+                    'Voulez-vous vraiment supprimer la base de connaissances ?',
+                    'fas fa-exclamation-triangle',
+                    true
+                );
+                if (!confirmed) return;
+                try {
+                    await updateSettings({ pdfText: '', pdfName: '', pdfSize: 0, pdfDate: '' });
+                    document.getElementById('pdfPreview').style.display = 'none';
+                    showToast('🗑 Fichier supprimé.', 'info');
+                } catch (err) {
+                    showToast('❌ Erreur: ' + err.message, 'error');
+                }
+            });
+            document.getElementById('pdfViewBtn')?.addEventListener('click', async function() {
+                try {
+                    var settings = await fetchSettings();
+                    if (!settings.pdfText) { showToast('Aucun contenu.', 'info'); return; }
+                    alert('Extrait :\n\n' + settings.pdfText.slice(0, 1000) + '...');
+                } catch (err) {
+                    showToast('Erreur: ' + err.message, 'error');
+                }
+            });
+
+            document.getElementById('testApiBtn')?.addEventListener('click', async function() {
+                var provider = document.getElementById('aiProvider').value;
+                var apiKey = document.getElementById('geminiApiKey').value.trim();
+                if (!apiKey) {
+                    document.getElementById('testResult').className = 'test-result error';
+                    document.getElementById('testResult').textContent = '❌ Entrez une clé API.';
+                    document.getElementById('testResult').style.display = 'block';
+                    return;
+                }
+                document.getElementById('testResult').className = 'test-result';
+                document.getElementById('testResult').textContent = '⏳ Test...';
+                document.getElementById('testResult').style.display = 'block';
+                try {
+                    var resp = await fetch(API_BASE + '/chat', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ message: 'Test' })
+                    });
+                    if (!resp.ok) throw new Error(await resp.text());
+                    document.getElementById('testResult').className = 'test-result success';
+                    document.getElementById('testResult').textContent = '✅ Connexion API réussie ! (' + provider
+                        .toUpperCase() + ')';
+                    var settings = {
+                        provider: provider,
+                        apiKey: apiKey,
+                        autoReply: document.getElementById('autoReplyToggle').checked,
+                        membershipAutoReply: document.getElementById('membershipAutoReplyToggle').checked,
+                        chatbotEnabled: document.getElementById('chatbotEnabled').checked,
+                        gmailUser: document.getElementById('gmailUser').value.trim(),
+                        gmailAppPassword: document.getElementById('gmailAppPassword').value.trim(),
+                    };
+                    await updateSettings(settings);
+                    showToast('✅ Paramètres enregistrés', 'success');
+                } catch (err) {
+                    document.getElementById('testResult').className = 'test-result error';
+                    document.getElementById('testResult').textContent = '❌ Erreur: ' + err.message;
+                }
+            });
+
+            // ---- AUTO-REPLY TOGGLES ----
+            if (autoReplyToggle) {
+                autoReplyToggle.addEventListener('change', function() {
+                    var enabled = this.checked;
+                    fetchSettings().then(function(settings) {
+                        settings.autoReply = enabled;
+                        updateSettings(settings).then(function() {
+                            updateAutoReplyStatus();
+                            showToast(enabled ? '🤖 Auto-réponse (messages) activée' :
+                                '🤖 Auto-réponse (messages) désactivée', enabled ? 'success' :
+                                'info');
+                        }).catch(function(err) {
+                            showToast('❌ Erreur: ' + err.message, 'error');
+                            this.checked = !enabled;
+                            updateAutoReplyStatus();
+                        }.bind(this));
+                    }.bind(this)).catch(function(err) {
+                        showToast('❌ Erreur: ' + err.message, 'error');
+                        this.checked = !enabled;
+                        updateAutoReplyStatus();
+                    }.bind(this));
+                });
+            }
+
+            if (membershipAutoReplyToggle) {
+                membershipAutoReplyToggle.addEventListener('change', function() {
+                    var enabled = this.checked;
+                    fetchSettings().then(function(settings) {
+                        settings.membershipAutoReply = enabled;
+                        updateSettings(settings).then(function() {
+                            updateMembershipAutoReplyStatus();
+                            showToast(enabled ? '🤖 Auto-réponse (adhésions) activée' :
+                                '🤖 Auto-réponse (adhésions) désactivée', enabled ? 'success' :
+                                'info');
+                        }).catch(function(err) {
+                            showToast('❌ Erreur: ' + err.message, 'error');
+                            this.checked = !enabled;
+                            updateMembershipAutoReplyStatus();
+                        }.bind(this));
+                    }.bind(this)).catch(function(err) {
+                        showToast('❌ Erreur: ' + err.message, 'error');
+                        this.checked = !enabled;
+                        updateMembershipAutoReplyStatus();
+                    }.bind(this));
+                });
+            }
+
+            // ---- EXPORT CSV ----
+            document.getElementById('exportAllCsv')?.addEventListener('click', async function() {
+                try {
+                    var contacts = await fetchContacts({});
+                    var messages = contacts.filter(function(c) { return c.type === 'contact' || !c.type; });
+                    if (messages.length === 0) { showToast('Aucune donnée.', 'info'); return; }
+                    var headers = ['Nom', 'Email', 'Téléphone', 'Sujet', 'Message', 'Statut', 'Date', 'Réponse'];
+                    var rows = [];
+                    for (var i = 0; i < messages.length; i++) {
+                        var m = messages[i];
+                        var replyStatus = m.reply ? m.reply.status : 'none';
+                        rows.push([
+                            m.name || '', m.email || '', m.phone || '', m.subject || '',
+                            m.message || '', m.status || '', new Date(m.createdAt).toLocaleDateString(),
+                            replyStatus
+                        ]);
+                    }
+                    var csv = headers.join(',') + '\n';
+                    for (var i = 0; i < rows.length; i++) { csv += rows[i].join(',') + '\n'; }
+                    var blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+                    var url = URL.createObjectURL(blob);
+                    var a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'messages_CACS_' + new Date().toISOString().slice(0, 10) + '.csv';
+                    a.click();
+                    URL.revokeObjectURL(url);
+                    showToast('✅ CSV exporté !', 'success');
+                } catch (err) {
+                    showToast('❌ Erreur: ' + err.message, 'error');
+                }
+            });
+
+            document.getElementById('refreshDashboard')?.addEventListener('click', function() {
+                refreshAll();
+                setTimeout(initCharts, 200);
+                showToast('🔄 Actualisé', 'info');
+            });
+
+            // ---- SEARCH/FILTER EVENTS ----
+            document.getElementById('msgSearch')?.addEventListener('input', function() { refreshAll(); });
+            document.getElementById('msgFilter')?.addEventListener('change', function() { refreshAll(); });
+            document.getElementById('membershipSearch')?.addEventListener('input', function() { refreshAll(); });
+            document.getElementById('membershipFilter')?.addEventListener('change', function() { refreshAll(); });
+
+            // ---- INIT ----
+            loadSettings().then(function() {
+                refreshAll();
+                setTimeout(initCharts, 300);
+                showAdminSection('dashboard');
+            });
+
+            // ---- REFRESH EVERY 30 SECONDS ----
+            setInterval(function() {
+                refreshAll();
+                setTimeout(initCharts, 200);
+            }, 30000);
+
+            console.log('🚀 CACS Africa · Agent IA — Dashboard chargé');
+
+        })();
+    </script>
+
+</body>
+</html>
